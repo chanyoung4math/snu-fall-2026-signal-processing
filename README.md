@@ -1,4 +1,5 @@
-# Seoul National University — Fall 2026 Signal Processing
+# Fall 2026 Signal Processing
+### Seoul National University
 
 This repository contains lecture materials and related resources for **430.758 (002): Topics in Signal Processing — Generative Diffusion Models**, taught by **Se Young Chun** at Seoul National University in Fall 2026.
 
