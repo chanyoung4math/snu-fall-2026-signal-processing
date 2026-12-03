@@ -39,17 +39,15 @@ We generate 1,024 clips per condition and seed (five seeds; 32 frames at 30 FPS)
 We use frame-averaged state error $E_\alpha=\langle|a_\alpha+g|\rangle/g$ as ground truth and measure FVD and its change from the normal baseline. We validate implementation with PIS-state~\citep{yuan2026newtongen} (Physical Invariance Score), and check PIS-video on a subset against state positions, accelerations, and scores before expanding tracking.
 
 \paragraph{Analysis and Expected Results}
-We report physical-error--FVD curves, severity ordering, and seedwise uncertainty. We compute paired $t$ confidence intervals over five independent seeds, with Bonferroni adjustment for three adjacent-level comparisons, and show individual seed scores. We treat intervals spanning zero as unresolved. We compare sharp erroneous motion with blurred normal motion to test disagreement with physical-accuracy rankings. We also compare both with normal, sharp motion: FVD may penalize physical error while penalizing blur more. We regard either ordering outcome as informative.
+We report physical-error--FVD curves, severity ordering, and seedwise uncertainty. We compute paired $t$ confidence intervals over five independent seeds, with Bonferroni adjustment for three adjacent-level comparisons, and show individual seed scores. We treat intervals spanning zero as unresolved. We compare sharp erroneous motion with blurred normal motion to test disagreement with physical-accuracy rankings. We also compare both with normal, sharp motion: FVD may penalize physical error while penalizing blur more. We regard either ordering outcome as informative. We deliver reproduction scores, response and ordering plots, measurement checks, and runnable code with seeds, configs, and figure commands.
 
-\paragraph{Compute, Risks, and Deliverables}
-We target 10 GPU-hours with frozen networks, cached features, and a 128-clip pilot. We reuse features for sample-size analysis and reduce optional tracking before lowering extension sets to 512 clips. We acknowledge synthetic-domain shift and finite-sample uncertainty. We deliver reproduction scores, response and ordering plots, measurement checks, and runnable code with seeds, configs, and figure commands.
+\paragraph{Computation resource}
+We target 10 GPU-hours with frozen networks, cached features, and a 128-clip pilot. We reuse features for sample-size analysis and reduce optional tracking before lowering extension sets to 512 clips. We acknowledge synthetic-domain shift and finite-sample uncertainty.
 \label{main-end}
 
 \clearpage
 \paragraph{AI Disclosure}
-We initiated this project by choosing to investigate whether video evaluation captures physical errors. We directed the discussion and used ChatGPT to review the idea, identify weaknesses in the comparisons, and help narrow the study to controlled projectile motion. We evaluated its suggestions and selected the research question, assumptions, metrics, and experimental scope. We retained supervision and final decision-making throughout this process.
-
-We used ChatGPT for literature lookups, methodological critique, English wording, and \LaTeX{} preparation, including document layout and compilation checks. We retain responsibility for scientific claims, source verification, implementation, and interpretation of the eventual experiments. We report published values as reproduction targets and specify the remaining numerical values as planned settings or analytical consequences of the trajectory model. We claim no new experimental outcomes in this proposal.
+We selected the research topic and supervised its refinement, using ChatGPT for literature lookups, methodological critique, wording, and \LaTeX{} preparation. We evaluated its suggestions and retained final decisions on the research question, assumptions, metrics, and scope. We remain responsible for source verification, implementation, and interpretation. We present published results as reproduction targets and other numerical values as planned settings or analytical quantities; we claim no new experimental results.
 
 {\small
 \bibliographystyle{plainnat}
