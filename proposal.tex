@@ -1,13 +1,17 @@
 % Compile from the repository root: latexmk -pdf proposal.tex
+% Page 1: proposal. Page 2: AI disclosure and references. Pages 3--4: appendix.
 \documentclass{article}
-\usepackage[preprint,nonatbib]{neurips_2026}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 
-% Coursework uses the NeurIPS layout without a conference/preprint notice.
+% Retain the course's NeurIPS layout without conference/preprint branding.
 \makeatletter
 \renewcommand{\@notice}{}
 \makeatother
@@ -21,34 +25,170 @@ in Controlled Projectile Motion}
 \maketitle
 \thispagestyle{plain}
 
-\paragraph{Problem and hypothesis.}
-Lecture 23 highlights that Fr\'echet Video Distance (FVD) can favor appearance over temporal quality. I will reproduce a temporal-distortion result and quantify FVD's response to known physical errors. \textbf{Hypothesis: with appearance and camera fixed, FVD increases monotonically with physical-error severity.} Failure is not presumed.
+\begin{abstract}
+This project measures how Fr\'echet Video Distance (FVD) responds to known physical errors. I will reproduce a temporal-distortion experiment, then vary acceleration errors in rendered projectile motion. Response curves will test whether FVD reliably preserves error-severity ordering across sampled video sets.
+\end{abstract}
 
-\paragraph{Reproduction.}
-I will reproduce Ge et al.'s~[1] UCF-101 motion-blur experiment using frozen pretrained I3D, 2,048 clips at $128\times128$, five corruption levels, and seeds 0--2. Spatial corruption (S) fixes a sampled blur kernel within each clip; spatiotemporal corruption (ST) resamples it per frame from the same distribution. Averaging scores against original clips across levels, the published S$\to$ST targets are \textbf{FID 133.15$\to$133.69 (+0.4\%)} and \textbf{FVD 1460.18$\to$1705.27 (+16.8\%)}. I will match preprocessing, frame sampling, feature layer, and corruptions, reporting deviations.
+\section{Introduction}
+FVD compares distributions of video features~\citep{unterthiner2018}. Lecture 23 motivates examining its sensitivity to motion because appearance can strongly influence its scores. I ask: \emph{when appearance and camera are fixed, does increasing physical error consistently increase FVD?} The hypothesis is that FVD preserves the ordering of the tested error levels.
 
-\paragraph{Extension and data.}
-I will render a ball with constant horizontal velocity, no drag or collisions, and a fixed side-view orthographic camera. Coordinates and time $\tau\in[0,1]$ are normalized:
+\section{Prior Work and Reproduction}
+Ge et al.~\citep{ge2024} analyze FVD's content bias using spatial (S) and spatiotemporal (ST) corruptions. I will reproduce their UCF-101 motion-blur experiment with frozen I3D features~\citep{carreira2017}, 2,048 clips at $128\times128$, five corruption levels, and three seeds. S fixes a sampled blur kernel within each clip; ST resamples it per frame from the same distribution. Scores against original clips are averaged across levels. Published S$\to$ST targets are FID $133.15\to133.69$ ($+0.4\%$) and FVD $1460.18\to1705.27$ ($+16.8\%$). I will compare both absolute scores and relative changes, documenting implementation differences.
+
+\section{Extension and Metrics}
+I will render a ball under constant gravity with a fixed orthographic camera, normalized coordinates and time $\tau\in[0,1]$, and no drag or collisions. The prescribed vertical acceleration is
 \[
-y_\alpha(\tau)=y_0+v_{y0}\tau-\tfrac12 g\tau^2
-+\frac{\alpha g}{(2\pi)^2}\bigl[1-\cos(2\pi\tau)\bigr],
-\qquad \alpha\in\{0,0.25,0.5,1\}.
+a_\alpha(\tau)=-g+\alpha g\cos(2\pi\tau),
+\qquad g=1.5,\quad \alpha\in\{0,0.25,0.5,1\}.
 \]
-Here $g=1.5$ represents constant normalized gravity; $\alpha>0$ violates this law while preserving endpoint positions and velocities. The maximum deviation at $\alpha=1$ is 9.7 pixels. Clips are $128\times128$, 32 frames at 30 FPS. For each of five seeds, 1,024 scenes share initial conditions, appearance, and background across $\alpha$ levels. A fifth condition applies fixed Gaussian blur ($\sigma=1$ pixel) to normal motion. An independent set of 1,024 normal, sharp clips supplies reference $R$.
+The integrated trajectories share initial and final positions and velocities. For each of five seeds, 1,024 scenes share appearance and initial conditions across error levels; clips have 32 frames at 30 FPS and $128\times128$ resolution. An independent normal set supplies reference $R$.
 
-\paragraph{Measurement and analysis.}
-Ground-truth error is $E=\langle|y_\alpha''+g|\rangle/g$. For condition $A_\alpha$, I will plot set-level FVD versus $E$ and $\Delta\mathrm{FVD}_\alpha=\mathrm{FVD}(R,A_\alpha)-\mathrm{FVD}(R,A_0)$. Reported statistics include seed scores and paired $t$ intervals over five seeds (95\% familywise coverage via Bonferroni adjustment for three adjacent contrasts). Intervals spanning zero indicate uncertainty. Comparing sharp $\alpha=1$ with blurred normal motion tests ranking trade-offs, not detection failure. The Physical Invariance Score (PIS)~[2] from simulator state checks implementation; tracked PIS on a subset checks measurement error. A cached-feature ablation varies $N=256,512,1024$.
+Ground-truth severity is the mean relative acceleration error $E_\alpha=\langle|a_\alpha+g|\rangle/g$. I will plot FVD against $E_\alpha$ and its change from the normal baseline, then assess adjacent-level differences using paired seedwise $t$ intervals with Bonferroni adjustment. PIS~\citep{yuan2025} computed from state validates implementation; a tracked subset assesses measurement error. A blurred-normal control measures how appearance affects rankings: FVD may penalize physical error while penalizing blur even more.
 
-\paragraph{Compute, risks, and expected outcome.}
-The budget target is 10 GPU-hours on one GPU, using inference and cached features. A 128-clip pilot will estimate throughput. If needed, I will omit tracking expansion and reduce extension sets to 512 clips, prioritizing reproduction. Synthetic-domain shift and finite-sample FVD limit generalization. Deliverables are a reproduction table, error-response curves, ordering analysis, and runnable code with seeds, configs, and figure commands. Either ordering outcome is informative.
+The target is 10 GPU-hours with frozen models and cached features. A pilot will guide any reduction to 512 clips. Response curves and ordering analysis will characterize this rendered setting; sample-size ablations and implementation details appear in the appendix.
+\label{main-end}
+
+\clearpage
+\subsection*{AI Disclosure}
+I initiated this project by choosing to investigate whether video evaluation captures physical errors. I directed the discussion and used ChatGPT to review the idea, identify weaknesses in the proposed comparisons, and help narrow the study to controlled projectile motion. I evaluated the suggestions, selected the research question and experimental scope, and requested revisions to the assumptions, metric roles, and presentation. These decisions remained under my supervision.
+
+ChatGPT assisted with literature lookups, methodological critique, English wording, and \LaTeX{} preparation, including document layout and compilation checks. I retain responsibility for the scientific claims, source verification, implementation, and interpretation of the eventual experiments. This document is a proposal: the reproduction targets are published results, while the remaining numerical values are planned settings or analytical consequences of the trajectory model. No new experimental outcomes are claimed.
 
 {\small
-\textbf{References.}
-[1] S. Ge et al. \href{https://arxiv.org/abs/2404.12391}{\emph{On the Content Bias in Fr\'echet Video Distance}}. CVPR, 2024.
-[2] Y. Yuan et al. \href{https://arxiv.org/abs/2509.21309}{\emph{NewtonGen: Physics-Consistent and Controllable Text-to-Video Generation via Neural Newtonian Dynamics}}. arXiv:2509.21309, 2025.
+\begin{thebibliography}{4}
+\bibitem[Unterthiner et al.(2018)]{unterthiner2018}
+Thomas Unterthiner, Sjoerd van Steenkiste, Karol Kurach, Rapha\"el Marinier, Marcin Michalski, and Sylvain Gelly.
+\newblock Towards Accurate Generative Models of Video: A New Metric \& Challenges.
+\newblock \emph{arXiv:1812.01717}, 2018.
+\newblock \url{https://arxiv.org/abs/1812.01717}.
 
-\textbf{AI disclosure.} ChatGPT assisted with proposal organization, wording, and \LaTeX{} preparation.
+\bibitem[Ge et al.(2024)]{ge2024}
+Songwei Ge, Aniruddha Mahapatra, Gaurav Parmar, Jun-Yan Zhu, and Jia-Bin Huang.
+\newblock On the Content Bias in Fr\'echet Video Distance.
+\newblock \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2024.
+\newblock \url{https://arxiv.org/abs/2404.12391}.
+
+\bibitem[Carreira and Zisserman(2017)]{carreira2017}
+Jo\~ao Carreira and Andrew Zisserman.
+\newblock Quo Vadis, Action Recognition? A New Model and the Kinetics Dataset.
+\newblock \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017.
+\newblock \url{https://arxiv.org/abs/1705.07750}.
+
+\bibitem[Yuan et al.(2025)]{yuan2025}
+Yu Yuan, Xijun Wang, Tharindu Wickremasinghe, Zeeshan Nadir, Bole Ma, and Stanley H. Chan.
+\newblock NewtonGen: Physics-Consistent and Controllable Text-to-Video Generation via Neural Newtonian Dynamics.
+\newblock \emph{arXiv:2509.21309v1}, 2025. Version used for the PIS definition.
+\newblock \url{https://arxiv.org/abs/2509.21309v1}.
+\end{thebibliography}
 }
+
+\clearpage
+\appendix
+\section{Reproduction Protocol}
+\label{app:reproduction}
+The reproduction covers the UCF-101 motion-blur experiment in Table~1 and the corresponding appendix of \citet{ge2024}. Each seed (0--2) selects 2,048 clips. The same clips serve as originals and as inputs to S and ST at five severity levels. Kernel distributions match between S and ST; only their temporal resampling differs. Frame-level FID checks whether the two conditions have comparable frame appearance.
+
+\begin{table}[h]
+\caption{Published reproduction targets, averaged over five corruption levels. These are reference values, not results from this project.}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Metric & Spatial & Spatiotemporal & Relative change\\
+\midrule
+Frame-level FID & 133.15 & 133.69 & $+0.4\%$\\
+FVD & 1460.18 & 1705.27 & $+16.8\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The authors' \href{https://github.com/songweige/content-debiased-fvd}{evaluation toolkit} will supply the frozen I3D evaluator. Before evaluation, I will record its commit, checkpoint, feature layer, clip length, frame selection, resize/crop, normalization, blur parameters, and FID implementation. The exact protocol will be matched where available; substitutions will be labeled. Clip counts will be explicit to prevent unintended resampling.
+
+For metric $M$, I will save severity-level scores and compute
+\[
+\overline M_c=\frac{1}{5}\sum_{\ell=1}^{5}M_{c,\ell},
+\qquad
+r_M=100\,\frac{\overline M_{\mathrm{ST}}-\overline M_{\mathrm{S}}}
+{\overline M_{\mathrm{S}}}.
+\]
+Seed means and dispersion will accompany the comparison. If discrepancies remain, a small paired comparison changing one suspected setting will test the proposed explanation.
+
+\section{Controlled Motion and Rendering}
+\label{app:rendering}
+Let $x,y$ be positions relative to image width and height, with $y$ positive upward. A fixed orthographic projection preserves constant acceleration up to a scale factor. Time is $\tau=k/31$, $k=0,\ldots,31$; playback is 30 FPS. Derivatives below are with respect to $\tau$:
+\begin{align}
+x_\alpha(\tau)&=x_0+v_{x0}\tau,\\
+y_\alpha(\tau)&=y_0+v_{y0}\tau-\tfrac12 g\tau^2
+ +\frac{\alpha g}{(2\pi)^2}\bigl(1-\cos(2\pi\tau)\bigr),\\
+y_\alpha''(\tau)&=-g+\alpha g\cos(2\pi\tau).
+\end{align}
+The perturbation and its first derivative vanish at both endpoints. Thus every error level has the same starting and ending states for a given scene. Nonzero $\alpha$ violates the stipulated constant-gravity dynamics; no external forces are allowed in this setting.
+
+\begin{table}[h]
+\caption{Initial rendering configuration. Uniform draws are paired across conditions. The maximum deviation is $128\alpha g/(2\pi^2)$ pixels.}
+\centering
+\begin{tabular}{ll}
+\toprule
+Setting & Value\\
+\midrule
+Resolution; duration & $128\times128$; 32 frames at 30 FPS\\
+Normalized gravity; ball radius & $g=1.5$; $0.04$ of image height\\
+Initial position & $x_0\sim U(0.15,0.25)$, $y_0\sim U(0.30,0.45)$\\
+Initial velocity & $v_{x0}\sim U(0.30,0.45)$, $v_{y0}\sim U(0.55,0.75)$\\
+Error levels & $\alpha=0,0.25,0.5,1$\\
+Maximum deviations & $0,2.4,4.9,9.7$ pixels, respectively\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Colors and backgrounds vary between scenes but remain fixed across their paired versions. All videos share the same renderer and encoding. The configuration will be fixed after a visibility/throughput pilot, before examining evaluation scores.
+
+\clearpage
+\section{Metrics and Statistical Analysis}
+\label{app:metrics}
+\subsection{Conditions and physical ground truth}
+For each seed (0--4), $A_\alpha$ contains 1,024 paired scenes at one of four error levels. Condition $B$ applies a temporally fixed Gaussian blur ($\sigma=1$ original-resolution pixel) to $A_0$. Reference $R$ contains 1,024 independently sampled normal, sharp scenes from the same scene distribution. The empirical physical error is
+\[
+E_\alpha=\frac{1}{32}\sum_{k=0}^{31}
+\frac{|y_\alpha''(k/31)+g|}{g}.
+\]
+It increases linearly with $\alpha$. The continuous-time value, $2\alpha/\pi$, provides an analytical check; finite-frame averages are reported for the sampled videos.
+
+\subsection{FVD response and ordering}
+For features $\phi(V)$ from fixed I3D, FVD fits means and covariances and computes~\citep{unterthiner2018}
+\[
+\mathrm{FVD}(R,A)=\|\mu_R-\mu_A\|_2^2+
+\operatorname{tr}\!\left(\Sigma_R+\Sigma_A
+-2(\Sigma_R^{1/2}\Sigma_A\Sigma_R^{1/2})^{1/2}\right).
+\]
+Each score belongs to a video set. For seed $s$, define
+\[
+F_s(\alpha)=\mathrm{FVD}(R_s,A_{\alpha,s}),\qquad
+\Delta F_s(\alpha)=F_s(\alpha)-F_s(0),\qquad
+d_{s,j}=F_s(\alpha_j)-F_s(\alpha_{j-1}).
+\]
+The levels are $(0,0.25,0.5,1)$. I will report all seed scores and the fraction with all three differences positive. For a single contrast, $\bar d$ and $s_d$ are the mean and standard deviation of five paired differences; the interval is
+\[
+\bar d\ \pm\ t_{0.975,4}\frac{s_d}{\sqrt5},
+\qquad t_{0.975,4}\simeq2.776.
+\]
+For joint statements about three adjacent differences, use $t_{1-0.05/(2\cdot3),4}$. Positive intervals support increasing scores; negative intervals support reversals. Intervals spanning zero leave the direction unresolved. The intervals assume approximately normal seedwise differences; five seeds provide limited precision.
+
+The secondary contrast is $F_s(1)-\mathrm{FVD}(R_s,B_s)$. A negative value means the metric prefers sharp erroneous motion over blurred normal motion. This can coexist with $F_s(1)>F_s(0)$: the score penalizes the physical perturbation, but the blur penalty is larger. Reporting both differences makes the interpretation explicit.
+
+\subsection{PIS and measurement checks}
+For the dimensionless acceleration $C=y_\alpha''/g$, the Physical Invariance Score~\citep{yuan2025} is
+\[
+\mathrm{PIS}(C)=\left(1+\frac{\operatorname{std}(C)}
+{|\operatorname{mean}(C)|+\epsilon}\right)^{-1},
+\qquad \epsilon=10^{-8}.
+\]
+PIS-state checks implementation. On 32 paired scenes per seed, I will compare tracked positions, accelerations, and PIS with state values. A five-frame moving average will be compared with unfiltered coordinates using the same interior samples. Tracking failures will be counted. Known state error remains the primary criterion.
+
+\section{Compute, Risks, and Deliverables}
+\label{app:compute}
+The 10 GPU-hour target will be checked with a 128-clip pilot timing I3D and FID separately. Reproduction has priority: optional tracking expansion is dropped first, followed by reducing extension sets to 512 clips. Cached features support paired nested samples at $N=256,512,1024$.
+
+Synthetic-domain shift and finite-sample variation limit generalization. The final report will include reproduction, response curves, ordering, and uncertainty. Runnable code will record configs, seeds, checkpoints, runtime, and one command per figure. Both preserved and reversed ordering are informative.
 
 \end{document}
 
