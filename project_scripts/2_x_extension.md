@@ -1,4 +1,4 @@
-# 3. Extension: Sensitivity of FVD to Physical Error
+# 2. Extension: Sensitivity of FVD to Physical Error
 
 Design and results of the extension experiments, which test whether FVD increases with the magnitude of physical error in rendered projectile motion.
 

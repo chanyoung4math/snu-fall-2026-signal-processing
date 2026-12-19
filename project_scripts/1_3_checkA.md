@@ -1,4 +1,4 @@
-# 2.3. Check A: Reference Statistics and Measurement Reliability (UCF-101)
+# 1.3. Check A: Reference Statistics and Measurement Reliability (UCF-101)
 
 Results of the checks that verify the reliability of the FVD measurements on UCF-101 before the main reproduction experiment.
 
