@@ -9,7 +9,7 @@
 
 ---
 
-### 0. 구성
+## 구성
 | 위치 | 내용 |
 |---|---|
 | 1. Introduction | 질문: FVD가 물리 오차를 반영하는가? |
@@ -24,7 +24,7 @@
 
 ---
 
-## 0. Environment
+## 0. Environment Setting
 - [x] conda 환경 `cdfvd` 생성
   - torch 2.5.1+cu121, torchvision 0.20.1, PyAV 16.0.1
 - [x] I3D smoke test
@@ -42,26 +42,47 @@
 
 ---
 
-## 1. Submission Files (전체)
+## 1. Submission Files
+
+- [ ] Proposal
+  - [x] 1페이지 proposal (12/2 eTL 제출 완료)
+  - [ ] Track 표기 수정 사항을 report에 반영 (Track G → Track E)
+- [ ] Project Folder (GitHub Repository)
+  - [ ] eTL에 repository 링크 제출
+  - [ ] Project scripts (`project_scripts/`)
+    - [ ] `0_settings.md` — 환경 설정, 설치 명령, smoke test
+    - [ ] `1_submission.md` — 제출물 목록과 폴더 구조
+    - [ ] `2_1_reproduction.md` — 논문 설정 확인과 gap 정리
+    - [ ] `2_2_common_code.md` — `features.py`, `corrupt_ucf.py` 설계와 검증
+    - [ ] `2_3_checkA.md` — Check A-1–A-3 결과
+    - [ ] `2_4_exp1.md` — Exp 1 결과
+    - [ ] `3_x_extension.md` — Check B, Exp 2 설계와 결과
+    - [ ] `4_further_extension.md` — 추가 실험 (진행한 경우)
+  - [ ] Code
+    - [ ] `project/features.py`, `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
+    - [ ] `scripts/` — 테스트, preview, 실행 스크립트
+  - [ ] Results (git에 커밋)
+    - [ ] `results/*/*.csv` — report의 모든 FID/FVD 수치
+    - [ ] `figures/` — report에 쓴 모든 figure
+    - [ ] `figures/examples/` — 렌더링 예시 영상 몇 개
+  - [ ] README
+    - [ ] 폴더 구조
+    - [ ] figure/table마다 실행 명령 하나
+    - [ ] 고정 seed
+    - [ ] 모든 수치의 config
 - [ ] Report
   - [ ] 4페이지, NeurIPS style
   - [ ] 모든 figure에 caption
   - [ ] AI Disclosure 포함
-- [ ] eTL 제출
-  - [ ] Report
-  - [ ] GitHub repository 링크
-- [ ] README
-  - [ ] 폴더 구조
-  - [ ] figure/table마다 실행 명령 하나
-  - [ ] 고정 seed
-  - [ ] 모든 수치의 config
-- [ ] Git에 커밋할 것
-  - [ ] `results/*/*.csv`: report의 모든 FID/FVD 수치
-  - [ ] `figures/`: report에 쓴 모든 figure
-- [ ] 서버에 보관할 것
-  - [ ] `*.npy` feature
-  - [ ] 렌더링 영상
+  - [ ] eTL 제출
+- [ ] Numerical Results (Released upon Request)
+  - [ ] 서버에 보관할 것
+    - [ ] `*.npy` feature
+    - [ ] 렌더링 영상
+    - [ ] UCF-101 clip 캐시
   - [ ] (선택) feature를 GitHub Release에 zip으로 공유
+  - [ ] README에 보관 위치와 요청 방법 명시
+
 - 실험별 파일은 각 실험의 **Make file** 항목과 맨 아래 **Submission Files 표** 참고
 
 ---
