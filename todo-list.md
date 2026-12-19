@@ -30,14 +30,15 @@
 - [ ] Project Folder (GitHub Repository)
   - [ ] eTL에 repository 링크 제출
   - [ ] Project scripts (`project_scripts/`)
-    - [ ] `0_environment_settings.md` — 환경 설정, 설치 명령, smoke test
-    - [ ] `1_paper_settings.md` — 논문 설정 확인과 gap 정리
-    - [ ] `2_eval_pipeline.md` — `ucf_clips.py`, `corrupt_ucf.py`, `render.py`, `features.py` 설계와 검증
+    - [x] `0_environment.md` — 환경 설정, 설치 명령, smoke test
+    - [x] `1_paper_settings.md` — 논문 설정 확인과 gap 정리
+    - [ ] `2_eval_pipeline.md` — `ucf_clips.py`, `corrupt_ucf.py`, `render.py`, `features.py` 설계와 검증 (`features.py` 완료)
     - [ ] `3_reproduction.md` — Part A: Check A, Exp 1 결과
     - [ ] `4_extension.md` — Part B: 렌더링 설계, Check B, Exp 2 결과
     - [ ] `5_further_extension.md` — 추가 실험 (진행한 경우)
   - [ ] Code
-    - [ ] `project/features.py`, `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
+    - [x] `project/features.py` (PR #1)
+    - [ ] `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
     - [ ] `scripts/` — 테스트, preview, 실행 스크립트
   - [ ] Results (git에 커밋)
     - [ ] `results/*/*.csv` — report의 모든 FID/FVD 수치
@@ -76,42 +77,49 @@
   - 예제 영상 16개 FVD 계산
 - [x] `.gitignore` 정리
   - `data_download/`, `outputs/`, `example_videos/`, `**/fvd_stats_cache/`, `*.rar`, `*.npy`, `*.pkl`
-- [ ] UCF-101 준비
-  - [ ] Download: `data_download/UCF101.rar` (진행 중)
-  - [ ] Extract: `unrar`로 압축 해제
-  - [ ] Verify: `.avi` 13,320개 확인
+- [x] UCF-101 준비
+  - [x] Download: `data_download/UCF101.rar` (6,932,971,618 bytes)
+  - [x] Extract: `unrar t` → All OK, `unrar x`
+  - [x] Verify: `.avi` 13,320개, 클래스 101개
 
 ---
 
 ## 1. Part A - Reproduction (Required)
 
-### 1.1 논문과 설정 확인
-- [ ] 재현 대상 수치의 출처 확인
-  - [ ] 표 번호
-  - [ ] FID 133.15 → 133.69 (+0.4%)
-  - [ ] FVD 1460.18 → 1705.27 (+16.8%)
-- [ ] 데이터 설정 확인
-  - [ ] clip 길이 (frame 수)
-  - [ ] 해상도
-  - [ ] clip 수
+### 1.1 논문과 설정 확인 (`project_scripts/1_paper_settings.md`)
+- [x] 재현 대상 수치의 출처 확인
+  - [x] 표 번호: Table 1 (motion blur, Table 5와 같은 값)
+  - [x] FID 133.15 → 133.69 (+0.4%)
+  - [x] FVD 1460.18 → 1705.27 (+16.8%)
+- [x] 데이터 설정 확인
+  - [x] clip 길이 (frame 수): 명시 없음 → 16 frame 선택
+  - [x] 해상도: 128×128
+  - [x] clip 수: 2,048
 - [ ] Corruption 설정 확인
-  - [ ] motion blur kernel 분포
-  - [ ] S: 모든 frame에 같은 kernel
-  - [ ] ST: frame마다 새 kernel
-  - [ ] severity 5단계 정의
-- [ ] 평균 방식 확인
-  - [ ] S→ST 수치가 어떤 평균인지
-- [ ] 차이 기록
-  - [ ] 우리 설정과 다른 점을 표로 정리 (rubric: "or the gap is explained")
+  - [ ] motion blur kernel 분포: 명시 없음 → [27] 파라미터 사용 제안 (확정 필요)
+  - [x] S: 모든 frame에 같은 kernel
+  - [x] ST: frame마다 새 kernel
+  - [x] severity 5단계 정의: [27]의 5단계
+- [x] 평균 방식 확인
+  - [x] S→ST 수치가 어떤 평균인지: 5단계 평균 후 (ST−S)/S
+- [x] 차이 기록
+  - [x] 우리 설정과 다른 점을 표로 정리 (rubric: "or the gap is explained")
+- [ ] 본인이 논문 직접 읽고 확인
 
 ### 1.2 공통 코드
-- [ ] `features.py`
-  - [ ] Input: 영상 `(B,T,H,W,C)` uint8
-  - [ ] Extract: I3D feature (400차원 logits, 224×224 bilinear resize)
-  - [ ] Save: feature `.npy`
-  - [ ] Compute: 저장한 feature로 FVD 직접 계산
-  - [ ] 주의 1: 세트마다 새로 계산 (cdfvd는 stats를 누적하고, `n_fake` 한도가 차면 이후 feature를 조용히 버림)
-  - [ ] 주의 2: `n_fake='full'` 또는 정확한 수 지정 (영상 수가 `n_fake`보다 적으면 중복 샘플링)
+- [x] `features.py` (content-debiased-fvd PR #1, 브랜치 `feat/features`)
+  - [x] Input: 영상 `(B,T,H,W,C)` uint8
+  - [x] Extract: I3D feature (400차원 logits, 224×224 bilinear resize)
+  - [x] Save: feature `.npy` + `.json`
+  - [x] Compute: 저장한 feature로 FVD 직접 계산
+  - [x] 주의 1: 세트마다 새로 계산 (cdfvd는 stats를 누적하고, `n_fake` 한도가 차면 이후 feature를 조용히 버림)
+  - [x] 주의 2: `n_fake='full'` 또는 정확한 수 지정 (영상 수가 `n_fake`보다 적으면 중복 샘플링)
+  - [x] Test (`scripts/test_features.py --seed 42`): CPU 검사, T1–T4 모두 PASS
+  - [ ] PR #1 merge
+- [ ] `ucf_clips.py` (브랜치 `feat/ucf-clips`, seed 기본값 0)
+  - [ ] clip 2,048개 샘플링 → `outputs/clips/ucf_clean_seed0`
+  - [ ] Check A-2용 겹치지 않는 세트 → `--exclude`
+  - [ ] PNG 격자로 눈으로 확인
 - [ ] `corrupt_ucf.py`
   - [ ] S motion blur 구현
   - [ ] ST motion blur 구현
