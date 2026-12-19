@@ -1,10 +1,10 @@
-========================================================================
+------------------------------------------------------------------------
 
-430.758 (002) Topics in Signal Processing · Generative Diffusion Models
-Lecture 23 — Mini-project 기준 정리 (슬라이드 25~30)
-Instructor: Se Young Chun (sychun@snu.ac.kr)
+# Lecture 23 — Mini-project 기준 정리 (슬라이드 25~30)
+### 430.758 (002) Topics in Signal Processing · Generative Diffusion Models
+### Instructor: Se Young Chun (sychun@snu.ac.kr)
 
-========================================================================
+------------------------------------------------------------------------
 
 ※ 원문 표현은 괄호 안에 영어로 함께 적었습니다.
 ※ [메모]로 표시한 부분은 슬라이드에 파란색으로 덧붙여진 필기 메모입니다.
