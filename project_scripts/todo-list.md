@@ -22,31 +22,11 @@
 | App. B | 측정 신뢰도 check |
 | App. C | 구현과 재현: GitHub, 실행 명령, seed, config |
 
----
-
-## 0. Environment Setting
-- [x] conda 환경 `cdfvd` 생성
-  - torch 2.5.1+cu121, torchvision 0.20.1, PyAV 16.0.1
-- [x] I3D smoke test
-  - FVD(a, a) ≈ 0
-  - FVD(a, b) = 48.9
-- [x] UCF-101 smoke test
-  - 공개 I3D stats 로드
-  - 예제 영상 16개 FVD 계산
-- [x] `.gitignore` 정리
-  - `data_download/`, `outputs/`, `example_videos/`, `**/fvd_stats_cache/`, `*.rar`, `*.npy`, `*.pkl`
-- [ ] UCF-101 준비
-  - [ ] Download: `data_download/UCF101.rar` (진행 중)
-  - [ ] Extract: `unrar`로 압축 해제
-  - [ ] Verify: `.avi` 13,320개 확인
-
----
-
-## 1. Submission Files
+## Submission Files
 
 - [ ] Proposal
   - [x] 1페이지 proposal (12/2 eTL 제출 완료)
-  - [ ] Track 표기 수정 사항을 report에 반영 (Track G → Track E)
+  - [x] Track 표기 수정 사항을 report에 반영 (Track G → Track E)
 - [ ] Project Folder (GitHub Repository)
   - [ ] eTL에 repository 링크 제출
   - [ ] Project scripts (`project_scripts/`)
@@ -87,9 +67,27 @@
 
 ---
 
-## 2. Reproduction (Required)
+## 0. Environment Setting
+- [x] conda 환경 `cdfvd` 생성
+  - torch 2.5.1+cu121, torchvision 0.20.1, PyAV 16.0.1
+- [x] I3D smoke test
+  - FVD(a, a) ≈ 0
+  - FVD(a, b) = 48.9
+- [x] UCF-101 smoke test
+  - 공개 I3D stats 로드
+  - 예제 영상 16개 FVD 계산
+- [x] `.gitignore` 정리
+  - `data_download/`, `outputs/`, `example_videos/`, `**/fvd_stats_cache/`, `*.rar`, `*.npy`, `*.pkl`
+- [ ] UCF-101 준비
+  - [ ] Download: `data_download/UCF101.rar` (진행 중)
+  - [ ] Extract: `unrar`로 압축 해제
+  - [ ] Verify: `.avi` 13,320개 확인
 
-### 2.1 논문과 설정 확인
+---
+
+## 1. Part A - Reproduction (Required)
+
+### 1.1 논문과 설정 확인
 - [ ] 재현 대상 수치의 출처 확인
   - [ ] 표 번호
   - [ ] FID 133.15 → 133.69 (+0.4%)
