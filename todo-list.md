@@ -30,13 +30,12 @@
 - [ ] Project Folder (GitHub Repository)
   - [ ] eTL에 repository 링크 제출
   - [ ] Project scripts (`project_scripts/`)
-    - [ ] `0_settings.md` — 환경 설정, 설치 명령, smoke test
-    - [ ] `1_1_reproduction.md` — 논문 설정 확인과 gap 정리
-    - [ ] `1_2_common_code.md` — `features.py`, `corrupt_ucf.py` 설계와 검증
-    - [ ] `1_3_checkA.md` — Check A-1–A-3 결과
-    - [ ] `1_4_exp1.md` — Exp 1 결과
-    - [ ] `2_x_extension.md` — Check B, Exp 2 설계와 결과
-    - [ ] `3_further_extension.md` — 추가 실험 (진행한 경우)
+    - [ ] `0_environment_settings.md` — 환경 설정, 설치 명령, smoke test
+    - [ ] `1_paper_settings.md` — 논문 설정 확인과 gap 정리
+    - [ ] `2_eval_pipeline.md` — `ucf_clips.py`, `corrupt_ucf.py`, `render.py`, `features.py` 설계와 검증
+    - [ ] `3_reproduction.md` — Part A: Check A, Exp 1 결과
+    - [ ] `4_extension.md` — Part B: 렌더링 설계, Check B, Exp 2 결과
+    - [ ] `5_further_extension.md` — 추가 실험 (진행한 경우)
   - [ ] Code
     - [ ] `project/features.py`, `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
     - [ ] `scripts/` — 테스트, preview, 실행 스크립트

@@ -1,4 +1,4 @@
-# 0. Settings
+# 0. Environment Settings
 
 Environment setup, installation commands, and smoke tests used to verify that the FVD pipeline runs on the server.
 
