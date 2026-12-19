@@ -1,4 +1,4 @@
-# 2.1. Reproduction
+# 1.1. Reproduction
 
 ### Paper: Ge et al., "On the Content Bias in Fréchet Video Distance" (CVPR 2024)
 

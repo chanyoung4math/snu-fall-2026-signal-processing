@@ -2,7 +2,7 @@
 
 - **Track:** E. Evaluation and memorization (L19–20)
 - **마감:** Mon 12/21 — 4페이지 report + code URL, eTL 제출
-- **우선순위:** 2. Reproduction (required) → 3. Extension (important) → 4. Further Extension (if time)
+- **우선순위:** 1. Reproduction (required) → 2. Extension (important) → 3. Further Extension (if time)
 - **작업 규칙:** 코드는 `content-debiased-fvd` fork의 새 브랜치에 커밋, merge는 검토 후 직접
 - **제출물 정리:** 각 실험이 끝날 때마다 그 실험의 Make file을 바로 정리
 - **파일 경로 규칙:** `results/{실험 이름}/{파일 이름}`
@@ -31,13 +31,12 @@
   - [ ] eTL에 repository 링크 제출
   - [ ] Project scripts (`project_scripts/`)
     - [ ] `0_settings.md` — 환경 설정, 설치 명령, smoke test
-    - [ ] `1_submission.md` — 제출물 목록과 폴더 구조
-    - [ ] `2_1_reproduction.md` — 논문 설정 확인과 gap 정리
-    - [ ] `2_2_common_code.md` — `features.py`, `corrupt_ucf.py` 설계와 검증
-    - [ ] `2_3_checkA.md` — Check A-1–A-3 결과
-    - [ ] `2_4_exp1.md` — Exp 1 결과
-    - [ ] `3_x_extension.md` — Check B, Exp 2 설계와 결과
-    - [ ] `4_further_extension.md` — 추가 실험 (진행한 경우)
+    - [ ] `1_1_reproduction.md` — 논문 설정 확인과 gap 정리
+    - [ ] `1_2_common_code.md` — `features.py`, `corrupt_ucf.py` 설계와 검증
+    - [ ] `1_3_checkA.md` — Check A-1–A-3 결과
+    - [ ] `1_4_exp1.md` — Exp 1 결과
+    - [ ] `2_x_extension.md` — Check B, Exp 2 설계와 결과
+    - [ ] `3_further_extension.md` — 추가 실험 (진행한 경우)
   - [ ] Code
     - [ ] `project/features.py`, `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
     - [ ] `scripts/` — 테스트, preview, 실행 스크립트
@@ -106,7 +105,7 @@
 - [ ] 차이 기록
   - [ ] 우리 설정과 다른 점을 표로 정리 (rubric: "or the gap is explained")
 
-### 2.2 공통 코드
+### 1.2 공통 코드
 - [ ] `features.py`
   - [ ] Input: 영상 `(B,T,H,W,C)` uint8
   - [ ] Extract: I3D feature (400차원 logits, 224×224 bilinear resize)
@@ -121,7 +120,7 @@
   - [ ] Test: `example_videos/` 16개에 적용
   - [ ] Verify: 결과 frame을 눈으로 확인
 
-### 2.3 Check A. 기준 stats와 측정 신뢰도 (UCF-101)
+### 1.3 Check A. 기준 stats와 측정 신뢰도 (UCF-101)
 - [ ] **Check A-1 공개 stats 일치**
   - [ ] Compute: 깨끗한 UCF-101 clip 2,048개의 I3D feature를 직접 계산
   - [ ] Compare: 공개 stats(`i3d_ucf101_2048_res128_len16_skip1_seed0.pkl`)와의 FVD
@@ -139,7 +138,7 @@
 - [ ] **Check A 결과 정리**
   - [ ] Make file: `results/checkA/checkA.csv` (A-1–A-3 FVD 값)
 
-### 2.4 Exp 1. Content-bias reproduction
+### 1.4 Exp 1. Content-bias reproduction
 - [ ] Run
   - [ ] 2,048 clip
   - [ ] severity 5단계 × S / ST
@@ -158,16 +157,16 @@
 - [ ] README 기록
   - [ ] 공개 reference stats 사용 명시 (cdfvd가 다운로드, 재배포하지 않음)
 
-### 2.5 Deliverables (Reproduction)
+### 1.5 Deliverables (Reproduction)
 - [ ] Check A Make file 정리
 - [ ] Exp 1 Make file 정리
 - [ ] Tab. 1 초안 작성
 
 ---
 
-## 3. Extension (Important) — Physical-error sensitivity
+## 2. Part B - Extension (Important) — Physical-error sensitivity
 
-### 3.1 실험 설계 이해와 확정
+### 2.1 실험 설계 이해와 확정
 - [ ] 렌더링 설계 설명 듣기
 - [ ] 설계 확정
   - [ ] 가속도 오차: $a_\alpha(\tau)=-g+\alpha g\cos(2\pi\tau)$, $g=1.5$
@@ -178,7 +177,7 @@
   - [ ] paired 설계: 같은 seed 안에서 초기 상태와 외관을 짝지어 맞춤
   - [ ] 화면 이탈 방지: 초기 상태 범위 설정
 
-### 3.2 포물선 영상 만들기
+### 2.2 포물선 영상 만들기
 - [ ] `render.py`
   - [ ] Output: `(B,T,H,W,C)` uint8
   - [ ] 조건별 생성 ($\alpha$, blur, detectability, same-distribution)
@@ -190,7 +189,7 @@
   - [ ] 렌더링 영상 전체는 서버에만 보관
   - [ ] `figures/examples/alpha{...}.gif` (조건별 예시 몇 개, README에서 연결)
 
-### 3.3 Check B. Physics FVD 측정 신뢰도
+### 2.3 Check B. Physics FVD 측정 신뢰도
 - [ ] **Check B-1 same-distribution**
   - [ ] Compute: 정상 세트 A, B를 독립적으로 렌더링 (128 clip)
   - [ ] Compare: FVD(A, B)
@@ -206,7 +205,7 @@
   - [ ] Make file: `results/checkB/checkB.csv` (B-1, B-2 FVD 값)
 - 주의: 128 clip FVD는 표본이 적어 bias가 크므로 상대 비교에만 쓰고, 본 실험 수치와 섞지 않음
 
-### 3.4 Exp 2. Physical-error sensitivity
+### 2.4 Exp 2. Physical-error sensitivity
 - [ ] Run
   - [ ] 조건마다 1,024 clip
   - [ ] seed 5개
@@ -223,7 +222,7 @@
   - [ ] `results/exp2_physics/reference_seed{n}.npy`
   - [ ] `results/exp2_physics/exp2.csv` (FVD, ΔFVD, 인접 수준 CI, PIS-state)
 
-### 3.5 Deliverables (Extension)
+### 2.5 Deliverables (Extension)
 - [ ] Check B Make file 정리
 - [ ] Exp 2 Make file 정리
 - [ ] Fig. 1 초안 작성
@@ -231,7 +230,7 @@
 
 ---
 
-## 4. Further Extension (If time)
+## 3. Further Extension (If time)
 
 - [ ] **Exp 1 seed 확대**
   - [ ] seed 3개로 실행
@@ -264,9 +263,9 @@
 
 ---
 
-## 5. Making Report
+## 4. Making Report
 
-### 5.1 보여줄 것과 방식 (세부 확인 필요)
+### 4.1 보여줄 것과 방식 (세부 확인 필요)
 - [ ] **Tab. 1** Reproduction
   - [ ] Published vs. Ours
   - [ ] FID, FVD의 S·ST·Δ%
