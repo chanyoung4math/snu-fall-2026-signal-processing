@@ -20,14 +20,13 @@ Individual mini-project (Track E: Evaluation and memorization, L19–20). The pr
 
 | File | Description |
 |---|---|
-| `todo-list.md` | Task list and progress of the mini-project |
-| `0_settings.md` | Environment setup, installation commands, and smoke tests |
-| `1_1_reproduction.md` | Settings of the original paper and settings not reported in the paper |
-| `1_2_common_code.md` | Design and verification of `features.py`, `ucf_clips.py`, and `corrupt_ucf.py` |
-| `1_3_checkA.md` | Check A: reference statistics and measurement reliability on UCF-101 |
-| `1_4_exp1.md` | Experiment 1: reproduction of the content bias in FVD |
-| `2_x_extension.md` | Check B and Experiment 2: sensitivity of FVD to physical error |
-| `3_further_extension.md` | Additional experiments (if time permits) |
+| `todo-list.md` (repository root) | Task list and progress of the mini-project |
+| `0_environment_settings.md` | Environment setup, installation commands, and smoke tests |
+| `1_paper_settings.md` | Settings of the original paper and our choices for settings not reported in the paper |
+| `2_eval_pipeline.md` | Evaluation pipeline: clip sampling, corruption, rendering, feature extraction, and FVD |
+| `3_reproduction.md` | Part A: reproduction of the content bias in FVD (Check A, Experiment 1) |
+| `4_extension.md` | Part B: sensitivity of FVD to physical error (rendering design, Check B, Experiment 2) |
+| `5_further_extension.md` | Additional experiments (if time permits) |
 
 ### Submission Files
 
