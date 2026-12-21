@@ -1,6 +1,7 @@
 # 2. Evaluation Pipeline
 
-- All code is in the forked repository (https://github.com/chanyoung4math/content-debiased-fvd) under `project/` and `scripts/`; the authors' code in `cdfvd/` is not modified.
+- Original Code: https://github.com/songweige/content-debiased-fvd
+- Forked repository: https://github.com/chanyoung4math/content-debiased-fvd under `project/` and `scripts/`; the authors' code in `cdfvd/` is not modified.
 - Design and verification of the evaluation pipeline used in both the reproduction and the extension: feature extraction and FVD computation (`features.py`), sampling of UCF-101 clips (`ucf_clips.py`), spatial-only and spatiotemporal motion blur (`corrupt_ucf.py`), and rendering of projectile motion (`render.py`).
 - The settings of the corruptions follow `1_paper_settings.md`. 
 
