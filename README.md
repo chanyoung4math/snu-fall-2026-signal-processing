@@ -102,17 +102,18 @@ Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 | FVD | S | 1460.18 | 211.08 | 354.49 | 1016.78 | 594.68 | 996.71 |
 | FVD | ST | 1705.27 (+16.8%) | 286.39 (+35.7%) | 367.35 (+3.6%) | 1201.35 (+18.2%) | 678.08 (+14.0%) | 1155.53 (+15.9%) |
 
-*Motion blur, from [1, Table 1]. We reproduce the UCF-101 column, for which the authors release reference statistics that allow us to verify our pipeline (Check A-1), and which is publicly available at a size suitable for this project. 
+*Motion blur, from [1, Table 1]. We reproduce the UCF-101 column, for which the authors release reference statistics that allow us to verify our pipeline (Check A-1), and which is publicly available at a size suitable for this project. The other datasets show that the effect is consistent across domains: FID changes by at most 1.1%, whereas FVD increases by only 3.6–35.7%.*
 
-The limited sensitivity is a property of the I3D features. When I3D is replaced by self-supervised VideoMAE-v2 features, the same corruption produces a much larger increase [1, Table 5]:
+**Videos without motion can lower FVD** [L23, pp. 20–21; 1, Table 2]. When the videos of generative models are replaced by frozen videos (w/o motion), FVD increases. However, when the frozen videos are resampled to minimize FVD (FVD*), the I3D-based FVD drops by 45–47% on UCF-101, and on Sky Time-lapse the resampled frozen videos reach an FVD similar to or better than the original videos with motion.
 
-**Table 5. Results of analyzing the temporal sensitivity of FVD. (partly)**
-| UCF-101, motion blur | FID | FVD (I3D) | FVD (VideoMAE-v2-SSv2) |
+**Table 2. Results of probing the temporal perceptual null space of FVD (UCF-101, I3D features).**
+| Model | FVD | FVD (w/o motion) | FVD* (w/o motion) |
 |---|---|---|---|
-| S | 133.15 | 1460.18 | 277.10 |
-| ST | 133.69 (+0.4%) | 1705.27 (+16.8%) | 868.31 (+213.4%) |
+| DIGAN | 562.36 | 1303.13 | 715.96 (−45.1%) |
+| TATS | 329.92 | 1157.69 | 616.25 (−46.8%) |
+| PVDM | 348.81 | 1135.61 | 605.09 (−46.7%) |
 
-**Videos without motion can lower FVD** [L23, pp. 20–21; 1, Table 2]. When the videos of generative models are replaced by frozen videos and resampled to minimize FVD, the I3D-based FVD drops by 31–55%, and on Sky Time-lapse the frozen videos reach an FVD similar to or better than the original videos with motion (e.g., DIGAN: 115.55 frozen vs. 157.13 with motion). With VideoMAE-v2-SSv2 features, the same procedure reduces FVD by only 5–13%.
+*From [1, Table 2], UCF-101 rows and I3D columns only. We do not reproduce this experiment, since it requires pretrained video generative models and the resampling procedure of [1]. Instead, we measure the FVD of frozen real clips as a simple check of the same idea (see `project_scripts/3_reproduction.md`).*
 
 ### 4) Question of this project
 
