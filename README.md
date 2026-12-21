@@ -68,23 +68,46 @@ Individual mini-project (Track E: Evaluation and memorization, L19–20). The pr
 
 Fréchet Video Distance (FVD) [2] is the video counterpart of the Fréchet Inception Distance (FID) [3]. Both fit a Gaussian to the features of a real set and of a generated set and measure the distance between the two Gaussians [L19, p. 7],
 
-$$
-\mathrm{FD}=\lVert\mu_r-\mu_g\rVert_2^2+\mathrm{Tr}\left(\Sigma_r+\Sigma_g-2(\Sigma_r\Sigma_g)^{1/2}\right),
-$$
+$$\mathrm{FD}=\lVert\mu_r-\mu_g\rVert_2^2+\mathrm{Tr}\left(\Sigma_r+\Sigma_g-2(\Sigma_r\Sigma_g)^{1/2}\right),$$
 
 where FID uses Inception-v3 image features and FVD uses the logits of I3D, an action-recognition network trained on Kinetics-400 [L23, p. 20]. Lecture 19 emphasizes two consequences of this construction. First, the distance only compares the mean and covariance of the features [L19, p. 8]. Second, "every metric inherits the blind spots of its feature network" [L19, p. 6]. In addition, the value depends on implementation details such as the resizing filter and the size of the reference set [L19, pp. 12, 17], which is why the implementation must be reported together with the number [L19, p. 12], and why sets must be compared at an equal sample size [L23, p. 20].
 
 ### 2) FVD prefers sharp frames over correct motion (Lecture 23, p: 3, 7, 20, 21, 24)
 
-Lecture 23 introduces FVD as "the FID of Lecture 19, computed on video features" and points out its content bias: FVD "inherits a taste for sharp frames over good motion" [L23, p. 20]. Two related pitfalls are listed [L23, p. 21]. "Low FVD ≠ good motion": a sharper but static video can obtain a better FVD. "Consistent ≠ realistic motion": a frozen video is perfectly consistent over time, although its motion is clearly unrealistic. More generally, a video "can look fine frame by frame and still be wrong in time" [L23, pp. 7, 21], and the lecture summarizes that FVD "rewards sharp frames more than motion" [L23, p. 24].
+Lecture 23 introduces FVD as "the FID of Lecture 19, computed on video features" and points out its content bias [L23, p. 20]. The relevant statements are:
+
+> - **[L23, p. 20] Content bias: frames over motion.** "Ge et al. (2024): strong temporal corruption raises FVD only slightly; videos without motion can lower it." Lesson: "FVD is FID for videos, and it inherits a taste for sharp frames over good motion."
+> - **[L23, p. 21] Low FVD ≠ good motion (content bias).** "A sharper but static video can win on FVD (slide 20)."
+> - **[L23, p. 21] Consistent ≠ realistic motion.** "A frozen video is perfectly consistent." Lesson: "A video can look fine frame by frame and still be wrong in time."
+> - **[L23, p. 24] Summary.** "FVD rewards sharp frames more than motion."
 
 ### 3) Evidence from Ge et al. (CVPR 2024)
 
-Ge et al. [1] quantify this bias by distorting real videos in two ways. In the spatial-only setting (S), the same distortion is applied to every frame, so that frame quality drops uniformly over time. In the spatiotemporal setting (ST), the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent [1, Sec. 3]. On UCF-101 with motion blur [1, Table 1; Table 5, Motion Blur], the frame-level FID barely changes from S to ST (133.15 → 133.69, +0.4%), whereas the I3D-based FVD increases only moderately (1460.18 → 1705.27, +16.8%). When the I3D features are replaced by self-supervised VideoMAE-v2 features fine-tuned on SSv2, the increase becomes much larger (277.10 → 868.31, +213.4%) [1, Table 5], indicating that the limited temporal sensitivity is a property of the I3D features.
+Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 
-### Question of this project
+**Temporal corruption raises FVD only slightly** [L23, p. 20; 1, Table 1]. Real videos are distorted in two ways. In the spatial-only setting (S), the same distortion is applied to every frame, so that frame quality drops uniformly over time. In the spatiotemporal setting (ST), the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent [1, Sec. 3]. Since FID is almost unchanged from S to ST, the two sets differ only in temporal quality; nevertheless, FVD increases only moderately.
 
-Ge et al. test temporal sensitivity with image distortions such as blur, which also lower frame quality. This project asks whether FVD responds to errors that affect **motion only**, in the spirit of the "consistent ≠ realistic motion" pitfall [L23, p. 21]. We first reproduce the UCF-101 motion blur experiment of Ge et al. as a baseline. We then render projectile motion in which the vertical acceleration deviates from constant gravity by a controlled amount, while the appearance and the start and end points of the trajectory are kept fixed, so that every video is smooth and temporally consistent but physically incorrect to a known degree. We measure how FVD changes with the magnitude of this physical error. We hypothesize that FVD preserves the ordering of physical error, without presupposing that it fails, and we compare its response with that to a small blur applied to physically correct motion.
+| Metric | Distortion | UCF-101 | Sky Time-lapse | FaceForensics | Taichi-HD | SSv2 | Kinetics-400 |
+|---|---|---|---|---|---|---|---|
+| FID | S | 133.15 | 79.11 | 80.42 | 169.76 | 100.65 | 112.22 |
+| FID | ST | 133.69 (+0.4%) | 79.35 (+0.3%) | 79.57 (−1.1%) | 170.10 (+0.2%) | 100.62 (−0.0%) | 112.85 (+0.6%) |
+| FVD | S | 1460.18 | 211.08 | 354.49 | 1016.78 | 594.68 | 996.71 |
+| FVD | ST | 1705.27 (+16.8%) | 286.39 (+35.7%) | 367.35 (+3.6%) | 1201.35 (+18.2%) | 678.08 (+14.0%) | 1155.53 (+15.9%) |
+
+*Motion blur, from [1, Table 1]. The UCF-101 column is the reproduction target of this project.*
+
+The limited sensitivity is a property of the I3D features. When I3D is replaced by self-supervised VideoMAE-v2 features, the same corruption produces a much larger increase [1, Table 5]:
+
+| UCF-101, motion blur | FID | FVD (I3D) | FVD (VideoMAE-v2-SSv2) |
+|---|---|---|---|
+| S | 133.15 | 1460.18 | 277.10 |
+| ST | 133.69 (+0.4%) | 1705.27 (+16.8%) | 868.31 (+213.4%) |
+
+**Videos without motion can lower FVD** [L23, pp. 20–21; 1, Table 2]. When the videos of generative models are replaced by frozen videos and resampled to minimize FVD, the I3D-based FVD drops by 31–55%, and on Sky Time-lapse the frozen videos reach an FVD similar to or better than the original videos with motion (e.g., DIGAN: 115.55 frozen vs. 157.13 with motion). With VideoMAE-v2-SSv2 features, the same procedure reduces FVD by only 5–13%.
+
+### 4) Question of this project
+
+Ge et al. test temporal sensitivity with image distortions such as blur, which also lower frame quality, and with frozen videos, which remove motion altogether. This project asks whether FVD responds to errors that affect **motion only**, in the spirit of the "consistent ≠ realistic motion" pitfall [L23, p. 21]. We first reproduce the UCF-101 motion blur experiment of Ge et al. [1, Table 1] as a baseline. We then render projectile motion in which the vertical acceleration deviates from constant gravity by a controlled amount, while the appearance and the start and end points of the trajectory are kept fixed, so that every video is smooth and temporally consistent but physically incorrect to a known degree. We measure how FVD changes with the magnitude of this physical error. We hypothesize that FVD preserves the ordering of physical error, without presupposing that it fails, and we compare its response with that to a small blur applied to physically correct motion.
 
 ## References
 
