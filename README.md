@@ -147,6 +147,14 @@ Ge et al. [1] support the two claims of Lecture 23 with two experiments.
      - We hypothesize that FVD preserves the ordering of physical error, without presupposing that it fails.
      - We compare its response with that to a small blur applied to physically correct motion.
 
+## Extension: Rendered Projectile Motion (Preview)
+
+Each grid shows one clip at frames 0, 5, 10, 15 (columns) for α = 0, 0.25, 0.5, 1, 4 and a blurred normal clip (rows). The start and end positions are identical across α; only the mid-flight height changes.
+
+| Simple | Tennis court | Asphalt |
+|:---:|:---:|:---:|
+| <img src="figures/simple_clip0.png" width="280"> | <img src="figures/tennis_clip0.png" width="280"> | <img src="figures/asphalt_clip0.png" width="280"> |
+
 ## References
 
 > [L19] S. Y. Chun, Lecture 19 — Evaluating generative models: what the numbers measure, and what they miss. *430.758 Topics in Signal Processing: Generative Diffusion Models*, Seoul National University, Fall 2026.
