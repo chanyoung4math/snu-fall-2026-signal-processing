@@ -85,7 +85,10 @@ Lecture 23 introduces FVD as "the FID of Lecture 19, computed on video features"
 
 Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 
-**Temporal corruption raises FVD only slightly** [L23, p. 20; 1, Table 1]. Real videos are distorted in two ways. In the spatial-only setting (S), the same distortion is applied to every frame, so that frame quality drops uniformly over time. In the spatiotemporal setting (ST), the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent [1, Sec. 3]. Since FID is almost unchanged from S to ST, the two sets differ only in temporal quality; nevertheless, FVD increases only moderately.
+**Temporal corruption raises FVD only slightly** [L23, p. 20; 1, Table 1]. Real videos are distorted in two ways:
+- In the spatial-only setting (S), the same distortion is applied to every frame, so that frame quality drops uniformly over time.
+- In the spatiotemporal setting (ST), the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent [1, Sec. 3].
+- Since FID is almost unchanged from S to ST, the two sets differ only in temporal quality; nevertheless, FVD increases only moderately.
 
 | Metric | Distortion | UCF-101 | Sky Time-lapse | FaceForensics | Taichi-HD | SSv2 | Kinetics-400 |
 |---|---|---|---|---|---|---|---|
@@ -94,7 +97,7 @@ Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 | FVD | S | 1460.18 | 211.08 | 354.49 | 1016.78 | 594.68 | 996.71 |
 | FVD | ST | 1705.27 (+16.8%) | 286.39 (+35.7%) | 367.35 (+3.6%) | 1201.35 (+18.2%) | 678.08 (+14.0%) | 1155.53 (+15.9%) |
 
-*Motion blur, from [1, Table 1]. The UCF-101 column is the reproduction target of this project.*
+*Motion blur, from [1, Table 1]. We reproduce the UCF-101 column, for which the authors release reference statistics that allow us to verify our pipeline (Check A-1), and which is publicly available at a size suitable for this project. 
 
 The limited sensitivity is a property of the I3D features. When I3D is replaced by self-supervised VideoMAE-v2 features, the same corruption produces a much larger increase [1, Table 5]:
 
