@@ -11,6 +11,7 @@
   - 서버에만: `.npy`, `.npz`, `.pkl`, 로그
 - **세부 내용 위치:** 4페이지 제한이라 상세 설정·검증은 GitHub README와 `project_scripts/`에 둠
 
+**12/21 현황** — 두 실험과 Check A/B 완료. 남은 작업은 결과 공개, 보고서 작성, 제출.
 ---
 
 ## 구성 (4페이지)
@@ -18,9 +19,9 @@
 |---|---|
 | Abstract | 키워드 배치 완료 → LLM으로 문장화 |
 | 1. Introduction | 3문단: ① video generation과 metric(FID, FVD) ② physical plausibility와 FVD의 한계(content bias) ③ 이 연구(측정 대상, 방법, 의의) — 키워드 배치 완료 |
-| 2. Reproduction | 설정, Tab. 1, Check A, 차이의 원인 |
-| 3. Extension | 설계(가속도 오차, 3개 데이터셋), Fig. 1, Fig. 2 |
-| 4. Discussion & Limitations | confound(오차가 궤적을 항상 위로 부풀림), 표본 수, 도메인 차이 |
+| 2. Project Environment | I3D logits, FVD, Clean-FID, 해상도와 프레임 수 |
+| 3. Reproduction | UCF-101, Table 1, Check A, frozen |
+| 4. Extension | 가속도 오차, 세 환경, Check B, Fig. 1–2, 결과와 해석 범위 |
 | AI Disclosure | ChatGPT + Claude |
 | References | `ref.bib` (인용 정보 확인 완료) |
 
@@ -35,7 +36,7 @@
     - [x] `0_environment.md` — 환경 설정, 설치 명령, smoke test (imagecorruptions, setuptools 반영)
     - [x] `1_paper_settings.md` — 논문 설정 확인과 gap 정리
     - [x] `2_eval_pipeline.md` — `features.py` 설계와 검증
-    - [ ] `3_reproduction.md` — Method, Check A-1/A-2 완료 / Exp 1 결과, A-3, frozen 결과 대기
+    - [ ] `3_reproduction.md` — 최종 수치, Check A-3, frozen 반영 확인
     - [ ] `4_extension.md` — 렌더링 설계, Check B, Exp 2 결과
     - [ ] `5_further_extension.md` — 추가 실험 (진행한 경우)
   - [ ] Code (`content-debiased-fvd`)
@@ -44,8 +45,8 @@
     - [x] `project/storage.py`, `STORAGE.md` (PR #3)
     - [x] `project/extract_latents.py`, `scripts/run_checkA.py` (PR #4)
     - [x] `project/corrupt_ucf.py`, `requirements.txt` (PR #5 → #6)
-    - [ ] `project/make_frozen.py`, `project/frame_fid.py`, `scripts/run_reproduction.py` (PR #7, 테스트 통과, merge 전)
-    - [ ] `project/render.py` 등 Extension 코드
+    - [x] `project/make_frozen.py`, `project/frame_fid.py`, `scripts/run_reproduction.py` (PR #7, 테스트 통과, merged)
+    - [x] `project/render.py` 및 `scripts/run_extension.py` (PR #8 merged)
   - [ ] Results (git에 커밋)
     - [ ] `result/*/stats/*.csv` — report의 모든 FID/FVD 수치
     - [ ] `figures/` — report에 쓴 모든 figure
@@ -59,7 +60,7 @@
     - [ ] 고정 seed, 모든 수치의 config
 - [ ] Report
   - [ ] Abstract, Introduction 문장화 (키워드 배치 완료)
-  - [ ] Reproduction, Extension, Discussion
+  - [ ] Project Environment, Reproduction, Extension 및 해석 범위
   - [ ] 4페이지, NeurIPS style, 모든 figure에 caption
   - [ ] AI Disclosure 포함
   - [ ] eTL 제출
@@ -105,26 +106,26 @@
   - [x] preview PNG·GIF 눈으로 확인 (강도 단조 증가, S 방향 일정, ST 방향 변화)
 - [x] `make_frozen.py`, `frame_fid.py`, `run_reproduction.py` (PR #7)
   - [x] 테스트 PASS (PNG 경로와 배열 경로 FID 일치: 128.937…, self FID ≈ 0)
-  - [ ] PR #7 merge
+  - [x] PR #7 merge
 
 ### 1.3 Check A. 측정 신뢰도
 - [x] **A-1 공개 stats 일치:** seed 0 = 63.57, seed 1 = 65.17
 - [x] **A-2 same-distribution:** 73.98 (noise 기준선)
-- [x] Judge: A-1 < A-2 → pipeline 일치
-- [ ] **A-3 detectability:** `run_checkA.py` 재실행 (④ 이후)
+- [x] A-1과 A-2의 규모 비교 (전처리 동일성 증명은 아님)
+- [x] A-3 severity 5 — S 2288.93, ST 2480.75
 
 ### 1.4 Exp 1. Content-bias reproduction
 - [x] blur 10세트 생성 (`result/reproduction/data/{S,ST}_sev{1-5}_seed0.npy`)
 - [x] blur I3D latent 10개 추출
 - [x] frozen 세트 생성 및 latent 추출
-- [ ] ④ `run_reproduction.py` 실행 (FVD + Clean-FID, 진행 중)
-- [ ] 결과 확인
-  - [ ] S→ST 변화율 (FID, FVD) vs. 논문
-  - [ ] frozen FVD
-  - [ ] `reproduction.csv`, `summary.csv`, `reproduction.png`
+- [x] ④ `run_reproduction.py` 완료 (seed 0, 22개 측정)
+- [x] 결과 확인
+  - [x] 5단계 평균 S → ST — FID 119.53 → 116.59 (−2.46%), FVD 1449.59 → 1663.08 (+14.73%). FID 변화 방향은 논문과 다름.
+  - [x] frozen — FID 7.84, FVD 907.37
+  - [x] `reproduction.csv`, `summary.csv`, `reproduction.png`
 - [ ] `3_reproduction.md` 결과 채우기
 - [ ] Tab. 1 초안
-- [ ] (시간 되면) seed 3개
+
 
 ---
 
@@ -145,45 +146,53 @@
 | 데이터셋 | 배경 | 공 | seeds |
 |---|---|---|---|
 | 1. Simple | 어두운 단색 | `figures/basketball.png` | 5 |
-| 2. Tennis court | UCF-101 seed 1 clip #13 첫 frame | `figures/basketball.png` | 3 (시간 되면 5) |
-| 3. Asphalt | UCF-101 seed 1 clip #47 첫 frame | `figures/basketball.png` | 3 (시간 되면 5) |
+| 2. Tennis court | UCF-101 seed 1 clip #13 첫 frame | `figures/basketball.png` | 3 |
+| 3. Asphalt | UCF-101 seed 1 clip #47 첫 frame | `figures/basketball.png` | 3 |
 
 - [x] 같은 clip 번호면 조건($\alpha$, blur)과 상관없이 초기 상태·공 크기·배경 동일, $R$은 별도 난수로 독립 생성
 - [x] 조건마다 1,024 clip, 16 frame, 128×128
-- [ ] 초기 상태 범위: $\alpha=4$까지 공 전체가 화면 안에 있도록 rejection sampling (GPT가 정하고 preview로 확인)
+- [x] 초기 상태 범위: $\alpha=4$까지 공 전체가 화면 안에 있도록 rejection sampling
 
 ### 2.3 렌더링 (`render.py`)
-- [ ] GPT 지시문 전달
-- [ ] subpixel 합성, anti-aliasing (α=0.25 차이가 2.4 px)
-- [ ] 좌표 방향 변환 (수식은 위쪽 +, 이미지는 아래쪽 +)
-- [ ] 테스트
+- [x] GPT 지시문 전달
+- [x] subpixel 합성, anti-aliasing (α=0.25 차이가 2.4 px)
+- [x] 좌표 방향 변환 (수식은 위쪽 +, 이미지는 아래쪽 +)
+- [ ] CPU 테스트 통과 로그 확인
   - [ ] 유한차분으로 복원한 가속도 = 수식
   - [ ] 첫 frame과 마지막 frame이 $\alpha$와 무관하게 동일
   - [ ] 같은 seed → 같은 출력
-- [ ] preview (PNG 격자, GIF, 궤적 그래프) → 눈으로 확인 후 전체 생성
+- [x] preview (PNG 격자, GIF, 궤적 그래프) → 눈으로 확인 후 전체 생성
 
 ### 2.4 Check B. 감지 확인 (데이터셋마다, 1,024 clip)
-- [ ] B-1 = Exp 2 seed 0의 $D_0$ (별도 실험 없음)
-- [ ] B-2 = FVD($R$, $V_{\alpha=4}$), seed 0
-- [ ] Judge: B-2가 B-1보다 확실히 큰지 (감지 안 되면 그 자체가 결과로 기록)
+- [x] B-1 = Exp 2 seed 0의 $D_0$ (별도 실험 없음)
+- [x] B-2 = FVD($R$, $V_{\alpha=4}$), seed 0
+- [x] seed 0 기준 B-1 → B-2 — Simple 1.01 → 293.86, Tennis 5.22 → 1392.77, Asphalt 3.93 → 1619.81
 
 ### 2.5 Exp 2. Physical-error sensitivity
-- [ ] 렌더링 → latent → FVD (데이터셋 × 조건 × seed)
-- [ ] 결과표 (평균 ± 표준편차), 그래프 (데이터셋 3개 나란히)
-- [ ] 인접 단계 paired 차이 (보조, Bonferroni는 보수적임을 명시)
+- [x] 렌더링 → latent → FVD (데이터셋 × 조건 × seed)
+- [x] 렌더링 exit 0, 69세트, FVD 58개, `extension.csv` 및 `summary.csv` 확인
+- [x] 11개 환경·seed 조합 모두 D₀ < D₀.₂₅ < D₀.₅ < D₁
+- [x] 평균 D_blur / 평균 D₁ — Simple 13.91, Tennis 9.63, Asphalt 8.30
+- [x] seed 0끼리 비교 — Simple과 Asphalt에서 D_blur > D₄, Tennis에서 D_blur < D₄
+
+| 환경 | α=0 | α=0.25 | α=0.5 | α=1 | Blur σ=1 px |
+|---|---:|---:|---:|---:|---:|
+| Simple | 1.05 ± 0.11 | 3.52 ± 0.28 | 10.03 ± 0.53 | 31.55 ± 1.10 | 438.77 ± 5.79 |
+| Tennis | 5.66 ± 0.78 | 14.60 ± 4.92 | 38.51 ± 7.91 | 118.77 ± 14.51 | 1143.52 ± 7.38 |
+| Asphalt | 4.47 ± 0.62 | 21.99 ± 9.52 | 75.55 ± 15.83 | 257.35 ± 21.37 | 2136.50 ± 57.80 |
+
+평균 ± seed 간 표본 표준편차. α=4는 Check B 전용 (seed 0).
+
 - [ ] `4_extension.md` 결과 채우기
 - [ ] Fig. 1 (궤적과 렌더링 예시), Fig. 2 ($\alpha$ vs. FVD)
 
-### 2.6 시간이 부족할 때 축소 순서
-1. seeds 5 → 3
-2. clip 1,024 → 512
-3. blur 조건 제외
-4. $\alpha$ 4단계 → 3단계
-5. 최후의 수단: 1 seed
+### 2.6 보고 범위
+- 검증한 조건의 순서 보존, blur 비교, 고정 배경별 차이
+- α² 경향은 지면 여유 시 관측값만 기술. 새 지표 및 미검증 원인 설명 제외.
 
 ---
 
-## 3. Further Extension (If time)
+## 3. Further Extension (보류, 제출 범위 외)
 - [ ] Exp 1 seed 3개
 - [ ] VideoMAE-v2 feature ablation (2,048 clip 이상 필요)
 - [ ] I3D latent 분석 (PCA/t-SNE, clip·각도 단위 분석)
@@ -195,7 +204,7 @@
 ## 4. 일정 (12/21)
 | 시간 | 할 일 |
 |---|---|
-| ~15:30 | ④ Reproduction 결과, A-3 |
-| 15:00–18:30 | Part B 렌더링 → Check B → Exp 2 |
+| 완료 | Reproduction, Check A, Extension, Check B |
+| 제출 전 | 결과 CSV·그림 공개 확인, README와 실험 문서 정리 |
 | 18:30–22:00 | 보고서 작성 |
 | 22:00–23:59 | 검토, eTL 제출 |
