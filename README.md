@@ -6,6 +6,14 @@
 
 The [original proposal](proposal.tex) requested Track G. The submitted PDF identifies the final evaluation study as Track E. The results below follow the PDF.
 
+## Research question and findings
+
+Does Fréchet Video Distance (FVD) increase as a smooth trajectory departs from constant gravity? We varied vertical acceleration while holding appearance and trajectory endpoints fixed.
+
+**Hypothesis.** Within each background and seed, I3D FVD increases strictly across α = 0, 0.25, 0.5, 1 and 4. A tie or reversal at any adjacent pair would contradict this prediction for that run.
+
+**I3D FVD ranked the five error levels correctly in all 11 background–seed runs.** Yet a one-pixel Gaussian blur on physically correct motion produced a higher mean FVD than the largest acceleration error on Simple and Asphalt. Tennis reversed that comparison. The ordering holds within these controlled scenes. A score alone cannot identify the cause of a mismatch.
+
 ## Rendered examples and plots
 
 **Figure 1.** Each GIF shows seed 0, clip 0. From left to right, α = 0, 0.25, 0.5, 1 and 4. The paths separate around mid-flight and meet at the endpoints.
@@ -24,14 +32,6 @@ The [original proposal](proposal.tex) requested Track G. The submitted PDF ident
 | Table 1. Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
 | Table 2. Extension (projectile motion) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
 
-
-## Research question and findings
-
-Does Fréchet Video Distance (FVD) increase as a smooth trajectory departs from constant gravity? We varied vertical acceleration while holding appearance and trajectory endpoints fixed.
-
-**Hypothesis.** Within each background and seed, I3D FVD increases strictly across α = 0, 0.25, 0.5, 1 and 4. A tie or reversal at any adjacent pair would contradict this prediction for that run.
-
-**I3D FVD ranked the five error levels correctly in all 11 background–seed runs.** Yet a one-pixel Gaussian blur on physically correct motion produced a higher mean FVD than the largest acceleration error on Simple and Asphalt. Tennis reversed that comparison. The ordering holds within these controlled scenes. A score alone cannot identify the cause of a mismatch.
 
 ## Report-to-code mapping
 
