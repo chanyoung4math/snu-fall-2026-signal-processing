@@ -78,15 +78,20 @@ CUDA_VISIBLE_DEVICES=<gpu_id> python -m project.extract_latents \
 python scripts/run_checkA.py        # A-3 is filled in when the severity-5 features exist
 ```
 
-**Results (to be completed)**
+**Results**
 
 | Check | FVD | Ratio to A-2 |
 |---|---|---|
-| A-1, seed 0 | | |
-| A-1, seed 1 | | |
-| A-2 | | 1 |
-| A-3, S severity 5 | | |
-| A-3, ST severity 5 | | |
+| A-1, seed 0 | 63.57 | 0.86 |
+| A-1, seed 1 | 65.17 | 0.88 |
+| A-2 | 73.98 | 1 |
+| A-3, S severity 5 | (pending) | |
+| A-3, ST severity 5 | (pending) | |
+
+- **A-1.** The distance between our clean sets and the public reference statistics (63.6 and 65.2) is smaller than the distance between our two disjoint clean sets (74.0). Our pipeline is therefore consistent with that of the authors, up to sampling noise.
+- **A-1 is not zero** because the public statistics are computed from a different sample of 2,048 UCF-101 clips.
+- **A-2.** Two samples of the same distribution differ by an FVD of about 74 at this sample size. Differences of this order are not interpreted as meaningful. For comparison, the published change from S to ST is about 245 (1460.18 to 1705.27).
+- **A-3** is computed once the severity-5 features of Experiment 1 exist.
 
 ---
 
@@ -96,9 +101,9 @@ Each of the ten corrupted sets (S and ST at five levels) is compared with the cl
 
 | Step | Output |
 |---|---|
-| Corrupt the clean clips (`project/corrupt_ucf.py`) | `result/exp1_content_bias/data/{S,ST}_sev{1-5}_seed0.npy` with the sampled blur angles |
-| Extract I3D features (`project/extract_latents.py`) | `result/exp1_content_bias/latent/i3d_{S,ST}_sev{1-5}_seed0.npy` |
-| Compute FVD and FID (`run_exp1`) | `result/exp1_content_bias/stats/` |
+| Corrupt the clean clips (`project/corrupt_ucf.py`) | `result/reproduction/data/{S,ST}_sev{1-5}_seed0.npy` with the sampled blur angles |
+| Extract I3D features (`project/extract_latents.py`) | `result/reproduction/latent/i3d_{S,ST}_sev{1-5}_seed0.npy` |
+| Compute FVD and FID (`run_exp1`) | `result/reproduction/stats/` |
 
 **Results (to be completed)**
 
@@ -140,7 +145,7 @@ Together with Part B, this check places three kinds of degradation on the same F
 | Physical error (Part B) | Unchanged | Present but physically incorrect |
 | Motion blur (S / ST) | Degraded | Correct (S) or temporally inconsistent (ST) |
 
-Outputs (planned): `result/exp1_content_bias/data/frozen_seed0.npy`, `result/exp1_content_bias/latent/i3d_frozen_seed0.npy`, and a row `frozen` in the statistics of Experiment 1.
+Outputs (planned): `result/reproduction/data/frozen_seed0.npy`, `result/reproduction/latent/i3d_frozen_seed0.npy`, and a row `frozen` in the statistics of Experiment 1.
 
 **Results (to be completed)**
 

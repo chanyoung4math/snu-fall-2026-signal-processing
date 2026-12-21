@@ -56,6 +56,9 @@ conda install -c conda-forge av -y
 git clone https://github.com/chanyoung4math/content-debiased-fvd.git
 cd content-debiased-fvd
 pip install -e .
+
+# Motion blur for the reproduction experiment
+pip install imagecorruptions==1.1.2
 ```
 
 | Package | Version |
@@ -68,6 +71,8 @@ pip install -e .
 | SciPy | 1.15.3 |
 | einops | 0.8.2 |
 | cd-fvd | 0.1.0 (editable install of the fork) |
+| imagecorruptions | 1.1.2 (motion blur, `3_reproduction.md`) |
+| setuptools | 80.9.0 |
 
 **Notes**
 - PyTorch is installed before the forked package because `setup.py` lists `torch` without a version constraint.
