@@ -76,10 +76,14 @@ where FID uses Inception-v3 image features and FVD uses the logits of I3D, an ac
 
 Lecture 23 introduces FVD as "the FID of Lecture 19, computed on video features" and points out its content bias [L23, p. 20]. The relevant statements are:
 
-> - **[L23, p. 20] Content bias: frames over motion.** "Ge et al. (2024): strong temporal corruption raises FVD only slightly; videos without motion can lower it." Lesson: "FVD is FID for videos, and it inherits a taste for sharp frames over good motion."
-> - **[L23, p. 21] Low FVD ≠ good motion (content bias).** "A sharper but static video can win on FVD (slide 20)."
-> - **[L23, p. 21] Consistent ≠ realistic motion.** "A frozen video is perfectly consistent." Lesson: "A video can look fine frame by frame and still be wrong in time."
-> - **[L23, p. 24] Summary.** "FVD rewards sharp frames more than motion."
+| Source | Topic | Statement |
+|---|---|---|
+| [L23, p. 20] | Content bias: frames over motion | "Ge et al. (2024): strong temporal corruption raises FVD only slightly; videos without motion can lower it." |
+| [L23, p. 20] | Lesson | "FVD is FID for videos, and it inherits a taste for sharp frames over good motion." |
+| [L23, p. 21] | Low FVD ≠ good motion (content bias) | "A sharper but static video can win on FVD (slide 20)." |
+| [L23, p. 21] | Consistent ≠ realistic motion | "A frozen video is perfectly consistent." |
+| [L23, p. 21] | Lesson | "A video can look fine frame by frame and still be wrong in time." |
+| [L23, p. 24] | Summary | "FVD rewards sharp frames more than motion." |
 
 ### 3) Evidence from Ge et al. (CVPR 2024)
 
