@@ -14,6 +14,12 @@ This part reproduces the UCF-101 motion blur experiment of Ge et al.
 
 ---
 
+**Links**
+- Project page: https://github.com/chanyoung4math/snu-fall-2026-signal-processing
+- Code and results: https://github.com/chanyoung4math/content-debiased-fvd
+- Statistics of this part: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/reproduction/stats
+- Check A statistics: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/checkA/stats
+
 ## 3.1. Reproduction Target and Method
 
 ### Target
