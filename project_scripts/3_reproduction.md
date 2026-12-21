@@ -29,26 +29,33 @@ The claim to reproduce is the pattern rather than the exact values: from S to ST
 
 ### Method
 
+**Motion blur**
+
+- Ge et al. use conventional image distortion methods [27, 94], one of which is motion blur, which averages image pixels along a specific direction of motion [1, Sec. 3].
+- **Spatial-only (S).** The same distortion is applied to every frame, so that frame quality drops uniformly over time [1, Sec. 3].
+- **Spatiotemporal (ST).** A blur kernel is sampled randomly for each frame, which introduces temporal inconsistency while keeping a similar frame quality [1, Sec. 3, Fig. 3].
+- The distortion is applied at five predefined corruption levels following [27], and the scores are averaged [1, Sec. 3; App. A].
+- The paper does not report the blur parameters, the blur direction, or the implementation, and the released code does not include the distortion code. We therefore set them as follows.
+  1) **Implementation.** We use `imagecorruptions`, a NumPy re-implementation of the ImageNet-C corruptions [27] (https://github.com/bethgelab/imagecorruptions).
+  2) **Levels.** (radius, sigma) = (10, 3), (15, 5), (15, 8), (15, 12), (20, 15), the ImageNet-C values.
+  3) **Direction.** The angle is drawn uniformly from [−45°, 45°], once per clip for S and once per frame for ST. The sampled angles are recorded in the `.json` sidecar.
+  4) **Resolution.** The parameters are applied at 128 × 128 without rescaling. They were defined for 224 × 224 images, so the blur is relatively stronger here and absolute values may be higher than in [1]. We therefore compare the relative change from S to ST.
+
 | Item | Setting | Source |
 |---|---|---|
 | Clips | 2,048 clean UCF-101 clips, 16 frames, 128 × 128 (`result/ucf101_clean/data/clips_seed0`) | [1, App. A]; frame count is our choice |
-| Corruption | Motion blur at five severity levels | [1, Sec. 3], levels from [27] |
-| Spatial-only (S) | One blur kernel per clip, applied to all 16 frames | [1, Sec. 3] |
-| Spatiotemporal (ST) | A new blur kernel for every frame | [1, Sec. 3] |
+| Corruption | Motion blur at five severity levels | [1, Sec. 3]; methods from [27, 94], levels from [27] |
+| Blur implementation | `imagecorruptions`; angle U[−45°, 45°], per clip (S) or per frame (ST) | Our choice, following [27] |
 | Reference set | The same clips without corruption (paired) | [1, Sec. 3]: "with respect to the original videos" |
 | FVD | I3D logits, Fréchet distance with 1/N covariance (`project/features.py`) | [1, Eq. (1)] |
-| FID | Frame-level, Clean-FID | [1, Sec. 3], [48] |
+| FID | Frame-level, Clean-FID, all 16 frames per clip (32,768 frames per set) | [1, Sec. 3], [48]; frame count is our choice |
 | Aggregation | Scores at the five levels are averaged; the change is (ST − S) / S on the averages | [1, Sec. 3] |
 | Seeds | One seed (seed 0) first; three seeds if time permits | Our choice |
 
-### Decisions still open
 
-| Decision | Proposal |
-|---|---|
-| Motion blur parameters | (radius, sigma) = (10, 3), (15, 5), (15, 8), (15, 12), (20, 15) for levels 1–5, angle uniform in [−45°, 45°], following [27] |
-| Resolution at which the parameters are applied | 128 × 128, unchanged (recorded as a possible source of discrepancy) |
-| Frames used for FID | All 16 frames of every clip (32,768 frames per set) |
+> [27] D. Hendrycks and T. Dietterich. Benchmarking neural network robustness to common corruptions and perturbations. In ICLR, 2019.
 
+> [94] R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang. The unreasonable effectiveness of deep features as a perceptual metric. In CVPR, 2018.
 ---
 
 ## 3.2. Check A: Reference Statistics and Measurement Reliability
