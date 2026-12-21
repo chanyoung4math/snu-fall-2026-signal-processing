@@ -6,6 +6,25 @@
 
 The [original proposal](proposal.tex) requested Track G. The submitted PDF identifies the final evaluation study as Track E. The results below follow the PDF.
 
+## Rendered examples and plots
+
+**Figure 1.** Each GIF shows seed 0, clip 0. From left to right, α = 0, 0.25, 0.5, 1 and 4. The paths separate around mid-flight and meet at the endpoints.
+
+| Environment | Preview |
+|:---:|:---:|
+| Simple | ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) |
+| Tennis | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) |
+| Asphalt | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
+
+**Figure 2.** The top plot compares fixed and frame-varying blur across five severities. The bottom plot shows mean I3D FVD with ±1 sample SD shading and a dashed blur baseline. It stops at α = 1. Table 2 includes α = 4 for every seed. These figures supplement the PDF.
+
+
+| Experiment | Result |
+|:---:|:---:|
+| Table 1. Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
+| Table 2. Extension (projectile motion) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
+
+
 ## Research question and findings
 
 Does Fréchet Video Distance (FVD) increase as a smooth trajectory departs from constant gravity? We varied vertical acceleration while holding appearance and trajectory endpoints fixed.
@@ -50,24 +69,6 @@ Each set contains 1,024 clips of 16 frames at 128 × 128. Entries are mean I3D F
 | Asphalt | 0–2 | 4.47 ± 0.62 | 21.99 ± 9.52 | 75.55 ± 15.83 | 257.35 ± 21.37 | 1646.33 ± 32.62 | **2136.50 ± 57.80** |
 
 For the report's multipliers, divide each unrounded mean by the same background's α = 0 mean. Use `stats/all_seeds/` for Table 2. The earlier parent directory includes α = 4 only for seed 0.
-
-## Rendered examples and plots
-
-**Figure 1.** Each GIF shows seed 0, clip 0. From left to right, α = 0, 0.25, 0.5, 1 and 4. The paths separate around mid-flight and meet at the endpoints.
-
-| Environment | Preview |
-|:---:|:---:|
-| Simple | ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) |
-| Tennis | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) |
-| Asphalt | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
-
-**Figure 2.** The top plot compares fixed and frame-varying blur across five severities. The bottom plot shows mean I3D FVD with ±1 sample SD shading and a dashed blur baseline. It stops at α = 1. Table 2 includes α = 4 for every seed. These figures supplement the PDF.
-
-
-| Experiment | Result |
-|:---:|:---:|
-| Table 1. Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
-| Table 2. Extension (projectile motion) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
 
 ## Reproduction
 
