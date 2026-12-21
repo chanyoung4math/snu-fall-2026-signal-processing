@@ -1,4 +1,4 @@
-# 4. Part B: Sensitivity of FVD to Physical Error
+# 4. Controlled acceleration errors in projectile motion
 
 Design and results of the extension experiments, which test whether FVD preserves the ordering of physical error magnitudes in rendered projectile motion.
 
@@ -8,7 +8,7 @@ Design and results of the extension experiments, which test whether FVD preserve
 
 ## 4.1. Rendering Design
 
-### Projectile motion with controlled acceleration error
+### What changes along the trajectory
 
 Time is normalized to $\tau \in [0, 1]$ and sampled at 16 frames. One unit of length is 128 pixels, and height is measured upward.
 
@@ -20,7 +20,7 @@ The vertical acceleration is $a_\alpha(\tau) = -g + \alpha g \cos 2\pi\tau$.
 
 - $\alpha = 0$ is a physically correct parabola.
 - For $\alpha > 0$, the acceleration varies in time while the start and end positions and velocities are unchanged.
-- The deviation from the normal trajectory is largest at $\tau = 0.5$: $\alpha g / (2\pi^2)$, about $9.73\alpha$ pixels.
+- The continuous trajectory reaches its maximum deviation at $\tau = 0.5$: $\alpha g / (2\pi^2)$, about $9.73\alpha$ pixels.
 - The RMS of the acceleration error, normalized by $g$, is $\alpha/\sqrt{2}$ (e.g., 70.7% at $\alpha = 1$).
 
 | Condition | $\alpha$ | Max. deviation (px) |
@@ -29,7 +29,7 @@ The vertical acceleration is $a_\alpha(\tau) = -g + \alpha g \cos 2\pi\tau$.
 | Error 1 | 0.25 | 2.4 |
 | Error 2 | 0.5 | 4.9 |
 | Error 3 | 1 | 9.7 |
-| Detectability | 4 | 38.9 |
+| Largest error | 4 | 38.9 |
 | Blur | 0, with Gaussian blur of $\sigma = 1$ pixel on every frame | 0 |
 
 ### Datasets
@@ -40,18 +40,20 @@ The vertical acceleration is $a_\alpha(\tau) = -g + \alpha g \cos 2\pi\tau$.
 | Tennis court | Frame 0 of UCF-101 clip 13 (seed-1 cache) | 3 |
 | Asphalt | Frame 0 of UCF-101 clip 47 (seed-1 cache) | 3 |
 
-- Object: a rendered basketball (`assets/basketball.png`), radius 6–10 pixels, composited at sub-pixel positions without rotation.
+- Object: a rendered basketball ([basketball asset](../experiments/assets/basketball.png)), radius 6–10 pixels, composited at sub-pixel positions without rotation.
 - Initial states are sampled uniformly ($x_0 \in [0.10, 0.30]$, $v_x \in [0.40, 0.80]$, $y_0 \in [0.12, 0.42]$, $v_{y0} \in [0.55, 0.95]$) and rejected unless the whole ball stays in the frame up to $\alpha = 4$.
 - 1,024 clips per condition, 16 frames, 128 × 128.
 - The blur is applied to the whole composited frame, so in the tennis and asphalt datasets the background is blurred as well.
 
+The displacement column gives the continuous-time maximum. With 16 uniformly spaced frames, the closest samples to the midpoint occur at 7/15 and 8/15.
+
 ### Paired design
 
 - Within a seed, clips with the same index share the initial state, ball size and background for all conditions; only $\alpha$ (or the blur) changes.
-- A reference set $R$ of normal motion is rendered with an independent random stream.
+- The renderer uses NumPy streams `[seed, 0]` for paired conditions and `[seed, 1]` for the independent normal reference $R$.
 - Each condition is compared with $R$: $D_\alpha = \mathrm{FVD}(R, V_\alpha)$. $D_0$ is the noise baseline.
 
-[Preview grids](../experiments/result/extension/data/preview/) show frames 0, 5, 10 and 15. Each row increases α from 0 to 4, followed by a blurred clean clip. The [animated comparison](../README.md#rendered-examples-and-plots) shows the five trajectories side by side.
+[Preview grids](../experiments/result/extension/data/preview/) show frames 0, 5, 10 and 15. The first five rows show increasing α. The final row shows a blurred clean clip. The [animated comparison](../README.md#rendered-examples-and-plots) shows the five trajectories side by side.
 
 ---
 
@@ -67,7 +69,7 @@ Check B uses seed 0 as a diagnostic. Different sample sizes and scene diversity 
 
 ---
 
-## 4.3. Experiment 2: FVD as a Function of Physical Error
+## 4.3. Table 2 across all seeds
 
 [Mean FVD ± sample SD](../experiments/result/extension/stats/all_seeds/summary.csv) across seeds 0–4 for Simple and 0–2 for each fixed background. The completion pass extends α = 4 to all seeds.
 
@@ -80,12 +82,22 @@ Check B uses seed 0 as a diagnostic. Different sample sizes and scene diversity 
 | α = 4 | 295.33 ± 2.04 | 1438.13 ± 53.59 | 1646.33 ± 32.62 |
 | Blur, $\sigma = 1$ px | 438.77 ± 5.79 | 1143.52 ± 7.38 | 2136.50 ± 57.80 |
 
+The [full-pass CSV](../experiments/result/extension/stats/all_seeds/extension.csv) has 11 runs × 6 conditions. The earlier parent directory contains 58 scores because it includes α = 4 for seed 0 only. The completion pass adds eight measurements. Report ratios use each scene's unrounded condition mean divided by its unrounded clean mean.
+
+![I3D FVD responses in Simple, Tennis and Asphalt](../experiments/result/extension/stats/all_seeds/extension.png)
+
+*Figure 2b in the repository. The line tracks mean FVD through α = 1, shading spans one sample standard deviation and the dashed line marks mean blur FVD. The table above includes the additional α = 4 comparison.*
+
 ### Interpretation
 
-The ordering **D₀ < D₀.₂₅ < D₀.₅ < D₁ < D₄** holds for every one of the 11 background–seed combinations. The smallest error raises mean FVD to 3.4, 2.6 and 4.9 times the corresponding clean baseline. Ratios use unrounded means. The bands in the [plot](../experiments/result/extension/stats/all_seeds/extension.png) show ±1 sample SD through α = 1. They describe between-seed spread.
+The ordering $D_0 < D_{0.25} < D_{0.5} < D_1 < D_4$ holds for every one of the 11 background–seed combinations. The smallest error raises mean FVD to 3.4, 2.6 and 4.9 times the corresponding clean baseline. Ratios use unrounded means. See [the paired blur comparison](5_further_extension.md) for the direction of the effect in every run.
 
 **Where a single ranking fails.** Blur scores above α = 4 on Simple and Asphalt, but below it on Tennis. Blur changes every pixel region, including the background, while the trajectory perturbation moves a small object. This difference may explain some of the sensitivity. A separate foreground-only blur control would be needed to isolate that explanation.
 
 ### Limits
 
 The two perturbations have different units and were never perceptually matched. Changing α also changes positions and velocities. Increasing FVD alone cannot establish that I3D recognizes a violation of gravity. Each natural scene uses one fixed image, and seeds recur across scenes. The 11 runs do not represent 11 independent backgrounds.
+
+---
+
+[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · **4** · [5](5_further_extension.md)

@@ -1,16 +1,14 @@
-# 2. Evaluation Pipeline
+# 2. From clips to distances
 
-- Original Code: https://github.com/songweige/content-debiased-fvd
-- Local implementation in [project](../experiments/project/) and [scripts](../experiments/scripts/). Paths below start in [experiments](../experiments/).
-- Design and verification of the evaluation pipeline used in both the reproduction and the extension:
-      - feature extraction and FVD computation (`features.py`),
-      - sampling of UCF-101 clips (`ucf_clips.py`),
-      - spatial-only and spatiotemporal motion blur (`corrupt_ucf.py`),
-      - and rendering of projectile motion (`render.py`).
-- The settings of the corruptions follow `1_paper_settings.md`.
+The same distance calculation underlies both experiments. Each row below identifies the sampling unit and the role of the seed. Paths are relative to [experiments](../experiments/).
 
+| Comparison | Reference | Evaluation set | Randomness |
+|---|---|---|---|
+| Check A | Public statistics or clean seed 0 | Clean draws or strong blur | [Seed 0](../experiments/result/ucf101_clean/data/clips_seed0.json) and [disjoint seed 1](../experiments/result/ucf101_clean/data/clips_seed1.json) |
+| Table 1 | 2,048 clean seed 0 clips | 10 blur sets and one frozen set | Same videos in each condition |
+| Table 2 | 1,024 clean clips per scene and seed | Five acceleration levels and blur | Independent reference stream, shared states across conditions |
 
-[Feature extraction](../experiments/project/features.py) · [Reproduction commands](../experiments/README.md)
+For each UCF video, [the sampler](../experiments/project/ucf_clips.py) chooses a valid clip using Python's seeded random generator. NumPy selects eligible videos without replacement. The [seed 1 cache](../experiments/project/ucf_clips.md) also supplies the two fixed background images.
 
 ## 2.1. Feature Extraction and FVD (`project/features.py`)
 
@@ -28,17 +26,23 @@ The authors' evaluator (`cdfvd.fvd.cdfvd`) accumulates features across calls and
 | `fvd(feats_a, feats_b)` | → float | FVD between two feature sets |
 | `fvd_vs_stats(feats, pkl_path)` | → float | FVD between a feature set and the public reference statistics |
 
+### Feature extractors
+
+[Frame FID](../experiments/project/frame_fid.py) uses Clean-FID's Inception features and `fid_from_feats` on 32,768 frames per set. [VideoMAE-v2](../experiments/scripts/run_videomae.py) yields one 1,408-dimensional SSv2 feature per video. Both video encoders use the population covariance above. Between-seed uncertainty in Table 2 uses the sample standard deviation with denominator n − 1.
+
 ### Verification (`scripts/test_features.py`)
 
-The test suite first runs numerical checks on the CPU and then compares our implementation with the authors' evaluator on the GPU. The results are written to `outputs/test_features/results.json`.
+The test suite first runs numerical checks on the CPU and then compares our implementation with the authors' evaluator on the GPU. The default CPU report is `result/test_features/stats/results.json`. The command below writes `result/test_features_gpu/stats/results.json`.
+
+For the GPU checks, first prepare the [example videos and public statistics](../experiments/project/README.md) in an isolated worktree. Use a separate output directory for the GPU run.
 
 ```bash
-CUDA_VISIBLE_DEVICES=0 python scripts/test_features.py --seed 42 --device cuda
+CUDA_VISIBLE_DEVICES=0 python scripts/test_features.py --seed 42 --device cuda --out result/test_features_gpu
 ```
 
 **CPU checks** (passed): the covariance equals `np.cov(..., bias=True)`; FVD(a, a) = 0; a shift of every feature by 2 yields FVD = 4D; a closed-form example with diagonal covariances yields the expected value; the warnings for rank-deficient covariances and complex square roots are raised; invalid inputs are rejected; and features and metadata are restored exactly after saving.
 
-**GPU tests**
+**Recorded GPU tests**
 
 | Test | Description | Value | Error | Tolerance | Result |
 |---|---|---|---|---|---|
@@ -47,14 +51,7 @@ CUDA_VISIBLE_DEVICES=0 python scripts/test_features.py --seed 42 --device cuda
 | T3 | Our FVD versus a new instance of the authors' evaluator on the same videos | 49.3869 | 3.1 × 10⁻⁹ (relative) | 10⁻⁴ | Pass |
 | T4 | 16 example UCF-101 videos versus the public reference statistics | 3460.67 | 5.8 × 10⁻⁶ (relative to 3460.69) | 10⁻³ | Pass |
 
-T3 shows that our stateless implementation reproduces the authors' FVD to numerical precision. T4 reproduces the value obtained with the authors' evaluator in the smoke test (`0_environment.md`), confirming that video loading, preprocessing, and the reference statistics are handled identically.
-
-**Notes**
-- The seed 42 is the default seed of the authors' evaluator and is used only to reproduce the smoke test. The seed 0 in the name of the reference statistics refers to the authors' sampling of the 2,048 reference clips and is unrelated.
-- The warnings about rank-deficient covariances are expected, since the tests use 64 and 16 clips for 400-dimensional features.
-- torchvision warns that `pts_unit='pts'` may give wrong timestamps. This warning comes from the authors' video loader; since T4 reproduces the authors' value, it does not affect the comparison.
-
----
+T3 checks agreement on the same random inputs. T4 checks the example-video path. Neither establishes that different draws of 2,048 real videos will have identical features. The tiny negative self-distance is numerical error within tolerance. Fewer clips than feature dimensions can produce rank-deficient covariances.
 
 ## 2.2. Sampling of UCF-101 Clips (`project/ucf_clips.py`)
 
@@ -67,3 +64,7 @@ T3 shows that our stateless implementation reproduces the authors' FVD to numeri
 ## 2.4. Rendering of Projectile Motion (`project/render.py`)
 
 [Rendering](../experiments/project/render.py) pairs initial conditions across five α levels and blur, with an independent clean reference per run. [Scoring](../experiments/scripts/run_extension.py) aggregates 1,024-clip comparisons over five Simple and three Tennis and Asphalt seeds each. Use [Part B](4_extension.md) for the equations and [the run guide](../experiments/README.md) for the α = 4 completion pass.
+
+---
+
+[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · **2** · [3](3_reproduction.md) · [4](4_extension.md) · [5](5_further_extension.md)

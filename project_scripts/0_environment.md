@@ -1,48 +1,18 @@
-# 0. Environment Settings
+# 0. Environment and inputs
 
-This document describes the software environment of the mini-project and the checks used to verify that the FVD pipeline runs correctly. All experiments are run on a Linux machine with a single NVIDIA GPU.
+Use the [installation and execution guide](../experiments/README.md) for commands. The course repository includes the evaluation code under `experiments/`. Install that copy in editable mode to use the same scripts as the report.
 
----
+## Choose a starting point
 
-## 0.1. Summary
-
-| Item | Result |
-|---|---|
-| FVD code | Fork of the authors' implementation (Ge et al., CVPR 2024) |
-| Conda environment | `cdfvd` (Python 3.10, PyTorch 2.5.1 with CUDA 12.1) |
-| I3D smoke test | Passed: FVD(a, a) ≈ 0, FVD(a, b) = 48.93 |
-| UCF-101 smoke test | Passed: public I3D reference statistics loaded; FVD computed on 16 example videos |
-| UCF-101 | Downloaded, integrity test passed, 13,320 videos in 101 classes |
-
----
-
-## 0.2. Repositories
-
-| Repository | Role | URL |
+| Goal | Required inputs | Where to start |
 |---|---|---|
-| `content-debiased-fvd` (fork) | Experiment code, built on the FVD implementation of Ge et al. | https://github.com/chanyoung4math/content-debiased-fvd |
-| `content-debiased-fvd` (original) | Authors' implementation | https://github.com/songweige/content-debiased-fvd |
-| `snu-fall-2026-signal-processing` | Report, scripts, code and results | https://github.com/chanyoung4math/snu-fall-2026-signal-processing |
+| Check the published CSVs | Python 3.10 standard library | [Folder overview](README.md) |
+| Rebuild the two graphs | Published CSVs and [dependencies](../experiments/requirements.txt) | [Plot command](README.md) |
+| Test rendering on CPU | [Basketball image](../experiments/assets/basketball.png), installed packages | Run guide, sections 1–2 |
+| Recompute Table 1 | UCF-101, public I3D statistics, Inception, I3D and VideoMAE-v2 weights | Run guide, sections 1–5 |
+| Recompute Table 2 | Seed 1 UCF cache for backgrounds, basketball image and I3D weights | Run guide, sections 1–3 and 6 |
 
----
-
-## 0.3. Directory Layout
-
-The historical paths below are relative to [experiments](../experiments/). Use the [isolated worktree guide](../experiments/README.md) for a new run.
-
-| Item | Location |
-|---|---|
-| Code | repository root (`cdfvd/`, `project/`, `scripts/`) |
-| Dataset | `data_download/UCF-101/` (excluded from the repository) |
-| Pretrained checkpoints | downloaded automatically into `cdfvd/third_party/` on first use |
-| Public reference statistics | downloaded automatically into `cdfvd/fvd_stats_cache/` on first use |
-| Example videos | `example_videos/` (excluded from the repository) |
-
----
-
-## 0.4. Software Environment
-
-Use the [installation commands](../experiments/README.md) and [requirements](../experiments/requirements.txt) in this checkout. The table records the original environment.
+## Recorded environment
 
 | Package | Version |
 |---|---|
@@ -55,92 +25,32 @@ Use the [installation commands](../experiments/README.md) and [requirements](../
 | einops | 0.8.2 |
 | cd-fvd | 0.1.0 (editable install of the fork) |
 | imagecorruptions | 1.1.2 (motion blur, `3_reproduction.md`) |
+| Clean-FID | 0.1.35 |
 | setuptools | 80.9.0 |
 
-**Notes**
-- PyTorch is installed before the forked package because `setup.py` lists `torch` without a version constraint.
-- PyAV is not listed in `setup.py` and is installed separately.
-- The package is installed in editable mode because `setup.py` lists only the top-level package `cdfvd`, so a non-editable install may omit its subpackages.
+The report estimates about five GPU-hours on one NVIDIA RTX A6000. All networks ran in inference mode. This estimate covers the project and is not a timing guarantee for another machine.
 
----
+## Data layout and isolation
 
-## 0.5. Smoke Tests
+Keep the original checkout for inspection. The [run guide](../experiments/README.md) creates a detached worktree, moves its copy of `result/` to `published-result/` and starts a fresh `result/`. This avoids collisions with JSON sidecars and previews. Check A can overwrite its outputs, and VideoMAE can reuse a completed run with `--resume`.
 
-GPU selection: the authors' code uses `cuda:0`; a specific GPU is selected with `CUDA_VISIBLE_DEVICES=<gpu_id>`.
+All paths below are relative to that worktree's `experiments/` directory.
 
-### 0.5.1. I3D model and FVD computation
+- Extract [UCF-101](https://www.crcv.ucf.edu/data/UCF101/UCF101.rar) under `data_download/UCF-101/<class>/*.avi`. The full dataset contains 13,320 videos in 101 classes.
+- Keep `.npy` arrays and their matching JSON metadata together. See [storage and provenance](../experiments/project/STORAGE.md). The repository includes the published CSVs, configurations and selected previews. Full video caches and feature arrays are generated locally.
+- The clean and corrupted UCF arrays occupy about 19.5 GiB together. The renderer separately checks for about 17 GiB free. Allow space for the dataset, models and other caches as well.
 
-```bash
-python scripts/smoke_test_i3d.py
-```
+## Diagnostics
 
-Two sets of 64 random videos of shape (16, 128, 128, 3) are compared. The I3D checkpoint (50.9 MB) is downloaded on the first run.
-
-| Comparison | FVD | Interpretation |
-|---|---|---|
-| FVD(a, a) | −1.85 × 10⁻⁵ | Zero up to the numerical error of the matrix square root |
-| FVD(a, b) | 48.93 | Small positive value for two samples from the same distribution |
-
-### 0.5.2. UCF-101 reference statistics and video loading
+Run these from the isolated `experiments/` directory after installation.
 
 ```bash
-bash cdfvd/download_example_videos.sh      # 16 example UCF-101 videos
-python scripts/smoke_test_ucf.py
+python scripts/test_features.py --cpu-only --seed 42
+python scripts/test_render.py --seed 0
 ```
 
-- Reference statistics: `i3d_ucf101_2048_res128_len16_skip1_seed0.pkl` (2,048 clips; I3D; 128 × 128; 16 frames; seed 0).
-- Generated set: the 16 example videos.
-- Result: FVD = 3460.69. The value is large because only 16 videos are used; the test confirms only that video decoding, preprocessing, and the reference statistics work.
+Inspect `result/test_features/stats/results.json` for the CPU test status. The renderer checks dynamics, bounds, shared initial states, repeatability and subpixel motion. GPU agreement checks require additional inputs described in the [pipeline](2_eval_pipeline.md).
 
 ---
 
-## 0.6. Dataset: UCF-101
-
-| Item | Value |
-|---|---|
-| Source | https://www.crcv.ucf.edu/data/UCF101/UCF101.rar |
-| Archive size | 6,932,971,618 bytes (6.5 GB) |
-| Extracted size | About 6.5 GB |
-| Number of videos | 13,320 `.avi` files |
-| Number of classes | 101 |
-| File naming | `v_{Class}_g{Group}_c{Clip}.avi` (25 groups per class) |
-
-```bash
-mkdir -p data_download && cd data_download
-wget https://www.crcv.ucf.edu/data/UCF101/UCF101.rar
-
-unrar t UCF101.rar | tail -n 3          # integrity test: All OK
-unrar x UCF101.rar                      # creates UCF-101/
-find UCF-101 -name "*.avi" | wc -l      # 13320
-ls UCF-101 | wc -l                      # 101
-```
-
-`unrar` can be installed with `conda install -c conda-forge unrar`.
-
----
-
-## 0.7. Excluded Files
-
-Datasets, caches, and generated outputs are excluded from the repository by `.gitignore`.
-
-```
-data_download/
-outputs/
-example_videos/
-**/fvd_stats_cache/
-*.rar
-*.npy
-*.pkl
-```
-
----
-
-## 0.8. Known Issues of the Authors' Code
-
-These behaviors are handled in our evaluation pipeline (`2_eval_pipeline.md`).
-
-| Issue | Consequence | Our handling |
-|---|---|---|
-| `compute_fvd` and `add_*_stats` accumulate features across calls, and features beyond `n_fake` (default 2,048) are discarded without warning | Successive conditions can be mixed or ignored | Features are extracted and stored per set; FVD is computed from the stored features |
-| When fewer videos than `n_fake` are available, the loader resamples videos | Duplicated videos in a set | `n_fake` is set to `'full'` or to the exact number of videos |
-| Covariance is normalized by $1/N$ (`FeatureStats.get_mean_cov`) | Same as Eq. (1) of the paper | No change needed |
+[Overview](README.md) · **0** · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · [4](4_extension.md) · [5](5_further_extension.md)
