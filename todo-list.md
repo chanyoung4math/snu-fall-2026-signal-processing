@@ -1,4 +1,5 @@
-# Mini-project Todo — FVD Sensitivity to Physical Plausibility
+# Todo List
+## Mini-project: FVD Sensitivity to Physical Plausibility
 
 - **Track:** E. Evaluation and memorization (L19–20)
 - **마감:** Mon 12/21 — 4페이지 report + code URL, eTL 제출
