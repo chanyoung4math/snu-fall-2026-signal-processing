@@ -1,168 +1,83 @@
-# Seoul National University Fall 2026 
-### Signal Processing - Diffusion Models
+# Quantifying FVD Sensitivity to Physical Plausibility in Controlled Projectile Motion
 
-This repository contains lecture materials and related resources for **430.758 (002): Topics in Signal Processing — Generative Diffusion Models**, taught by **Se Young Chun** at Seoul National University in Fall 2026.
+**[Final report (PDF, 4 pages)](project_report_ChanyoungKim.pdf)** · Chanyoung Kim · Seoul National University · Fall 2026 · 430.758 Topics in Signal Processing (Diffusion Models) · Track E
 
-## Course Information
+## Research question and findings
 
-- **Course:** 430.758 (002) Topics in Signal Processing
-- **Topic:** Generative Diffusion Models
-- **Instructor:** Se Young Chun
-- **Email:** sychun@snu.ac.kr
-- **Term:** Fall 2026
-- **Departments:** Electrical and Computer Engineering and Interdisciplinary Program in Artificial Intelligence
+Does Fréchet Video Distance (FVD) increase as a smooth trajectory departs from constant gravity? We varied vertical acceleration while holding appearance and trajectory endpoints fixed.
 
-## Mini-project: FVD Sensitivity to Physical Plausibility
+**I3D FVD ranked the five error levels correctly in all 11 background–seed runs.** Yet a one-pixel Gaussian blur on physically correct motion produced a higher mean FVD than the largest acceleration error on Simple and Asphalt. Tennis reversed that comparison. The ordering holds within these controlled scenes. A score alone cannot identify the cause of a mismatch.
 
-Individual mini-project (Track E: Evaluation and memorization, L19–20). The project reproduces the content-bias experiment of Ge et al. (CVPR 2024) on UCF-101 and extends it to test whether FVD reflects physical error in rendered projectile motion.
+## Report-to-code mapping
 
-### Project Scripts (`project_scripts/`)
-
-| File | Description |
-|---|---|
-| `todo-list.md` (repository root) | Task list and progress of the mini-project |
-| `0_environment_settings.md` | Environment setup, installation commands, and smoke tests |
-| `1_paper_settings.md` | Settings of the original paper and our choices for settings not reported in the paper |
-| `2_eval_pipeline.md` | Evaluation pipeline: clip sampling, corruption, rendering, feature extraction, and FVD |
-| `3_reproduction.md` | Part A: reproduction of the content bias in FVD (Check A, Experiment 1) |
-| `4_extension.md` | Part B: sensitivity of FVD to physical error (rendering design, Check B, Experiment 2) |
-| `5_further_extension.md` | Additional experiments (if time permits) |
-
-### Submission Files
-
-- [ ] Proposal
-  - [x] One-page proposal (submitted on eTL, 12/2)
-  - [x] Track updated in the report (Track G → Track E)
-- [ ] Project Folder (GitHub Repository)
-  - [ ] Repository link submitted on eTL
-  - [ ] Project scripts (`project_scripts/`, see the table above)
-  - [ ] Code
-    - [ ] `project/features.py`, `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
-    - [ ] `scripts/` — tests, previews, and run scripts
-  - [ ] Results (committed to the repository)
-    - [ ] `results/*/*.csv` — every FID/FVD value reported in the report
-    - [ ] `figures/` — every figure used in the report
-    - [ ] `figures/examples/` — a few example clips of the rendered videos
-  - [ ] README
-    - [ ] Folder structure
-    - [ ] One command per figure and table
-    - [ ] Fixed seeds
-    - [ ] Configuration of every reported value
-- [ ] Report
-  - [ ] Four pages, NeurIPS style
-  - [ ] A caption for every figure
-  - [ ] AI Disclosure
-  - [ ] Submitted on eTL
-- [ ] Numerical Results (Released upon Request)
-  - [ ] Kept on the server
-    - [ ] `*.npy` features
-    - [ ] Rendered videos
-    - [ ] Cached UCF-101 clips
-  - [ ] (Optional) Features shared as a zip file in a GitHub Release
-  - [ ] Storage location and request procedure stated in the README
-
-## Project Motivation
-
-### 1) FVD inherits the properties of FID (Lecture 19, p: 6, 7, 8, 12, 17)
-
-- Fréchet Video Distance (FVD) [2] is the video counterpart of the Fréchet Inception Distance (FID) [3].
-- Both fit a Gaussian to the features of a real set and of a generated set and measure the distance between the two Gaussians [L19, p. 7]:
-
-$$\mathrm{FD}=\lVert\mu_r-\mu_g\rVert_2^2+\mathrm{Tr}\left(\Sigma_r+\Sigma_g-2(\Sigma_r\Sigma_g)^{1/2}\right)$$
-
-- FID uses Inception-v3 image features, and FVD uses the logits of I3D, an action-recognition network trained on Kinetics-400 [L23, p. 20].
-- Lecture 19 emphasizes the following consequences of this construction.
-  1) The distance only compares the mean and covariance of the features [L19, p. 8].
-  2) "Every metric inherits the blind spots of its feature network" [L19, p. 6].
-  3) The value depends on implementation details such as the resizing filter and the size of the reference set [L19, pp. 12, 17]. Therefore, the implementation must be reported together with the number [L19, p. 12], and sets must be compared at an equal sample size [L23, p. 20].
-
-### 2) FVD prefers sharp frames over correct motion (Lecture 23, p: 3, 7, 20, 21, 24)
-
-- Lecture 23 introduces FVD as "the FID of Lecture 19, computed on video features" and points out its content bias [L23, p. 20].
-- The relevant statements are:
-
-| Source | Topic | Statement |
+| Report item | Implementation | Recorded results and settings |
 |---|---|---|
-| [L23, p. 20] | Content bias: frames over motion | "Ge et al. (2024): strong temporal corruption raises FVD only slightly; videos without motion can lower it." |
-| [L23, p. 20] | Lesson | "FVD is FID for videos, and it inherits a taste for sharp frames over good motion." |
-| [L23, p. 21] | Low FVD ≠ good motion (content bias) | "A sharper but static video can win on FVD (slide 20)." |
-| [L23, p. 21] | Consistent ≠ realistic motion | "A frozen video is perfectly consistent." |
-| [L23, p. 21] | Lesson | "A video can look fine frame by frame and still be wrong in time." |
-| [L23, p. 24] | Summary | "FVD rewards sharp frames more than motion." |
+| Table 1 · frame FID and I3D | [Motion blur](experiments/project/corrupt_ucf.py) · [Scoring](experiments/scripts/run_reproduction.py) | [Per severity](experiments/result/reproduction/stats/reproduction.csv) · [Means](experiments/result/reproduction/stats/summary.csv) · [Config](experiments/result/reproduction/stats/summary.json) |
+| Table 1 · VideoMAE-v2 | [SSv2 model and scoring](experiments/scripts/run_videomae.py) | [S and ST](experiments/result/reproduction/stats/videomae_seed0.csv) · [Frozen](experiments/result/reproduction/stats/videomae_frozen_seed0.csv) · [Config](experiments/result/reproduction/stats/videomae_seed0.json) |
+| Check A · UCF-101 controls | [Checks](experiments/scripts/run_checkA.py) | [Scores](experiments/result/checkA/stats/checkA.csv) · [Inputs](experiments/result/checkA/stats/checkA.json) |
+| Table 2 · projectile motion | [Renderer](experiments/project/render.py) · [Aggregation](experiments/scripts/run_extension.py) | [Per seed](experiments/result/extension/stats/all_seeds/extension.csv) · [Means and SDs](experiments/result/extension/stats/all_seeds/summary.csv) · [Config](experiments/result/extension/stats/all_seeds/summary.json) |
 
-### 3) Evidence from Ge et al. (CVPR 2024)
+## Results
 
-Ge et al. [1] support the two claims of Lecture 23 with two experiments.
+### Table 1 · UCF-101 reproduction
 
-**1) Temporal corruption raises FVD only slightly** [L23, p. 20; 1, Table 1]
+Seed 0 selects 2,048 distinct videos, one 16-frame 128 × 128 clip each. S uses a fixed motion blur within each clip. ST resamples blur parameters per frame. Both columns average severities 1–5. Change is 100 × (ST/S − 1) before rounding. Frozen repeats the first frame 16 times.
 
-- Real videos are distorted in two ways [1, Sec. 3].
-  - **Spatial-only (S):** the same distortion is applied to every frame, so that frame quality drops uniformly over time.
-  - **Spatiotemporal (ST):** the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent.
-- FID is almost unchanged from S to ST, so the two sets differ only in temporal quality.
-- Nevertheless, FVD increases only moderately.
+| Metric | S | ST | Change | Frozen |
+|---|---:|---:|---:|---:|
+| FID (all frames) | 119.53 | 116.59 | −2.5% | 7.84 |
+| FVD (I3D) | 1449.59 | 1663.08 | +14.7% | 907.37 |
+| FVD (VideoMAE-v2, SSv2) | 287.81 | 861.25 | +199.2% | 796.66 |
 
-**Table 1. Analyzing FVD temporal sensitivity with video distortions.**
+Check A gives an I3D FVD of **73.98** between clean sets sampled with seeds 0 and 1. For the paired blur test, VideoMAE-v2 shows a much larger relative response to temporal inconsistency than I3D.
 
-| Metric | Distortion | UCF-101 | Sky Time-lapse | FaceForensics | Taichi-HD | SSv2 | Kinetics-400 |
-|---|---|---|---|---|---|---|---|
-| FID | S | 133.15 | 79.11 | 80.42 | 169.76 | 100.65 | 112.22 |
-| FID | ST | 133.69 (+0.4%) | 79.35 (+0.3%) | 79.57 (−1.1%) | 170.10 (+0.2%) | 100.62 (−0.0%) | 112.85 (+0.6%) |
-| FVD | S | 1460.18 | 211.08 | 354.49 | 1016.78 | 594.68 | 996.71 |
-| FVD | ST | 1705.27 (+16.8%) | 286.39 (+35.7%) | 367.35 (+3.6%) | 1201.35 (+18.2%) | 678.08 (+14.0%) | 1155.53 (+15.9%) |
+### Table 2 · Controlled acceleration errors
 
-*Motion blur, from [1, Table 1].*
-- *We reproduce the UCF-101 column, for which the authors release reference statistics that allow us to verify our pipeline (Check A-1), and which is publicly available at a size suitable for this project.*
-- *The other datasets show that the effect is consistent across domains: FID changes by at most 1.1%, whereas FVD increases by only 3.6–35.7%.*
+Each set contains 1,024 clips of 16 frames at 128 × 128. Entries are mean I3D FVD ± sample SD across seeds. Each comparison uses a clean reference set. α = 0 measures clean sampling variation. Blur applies Gaussian smoothing (σ = 1 px) at α = 0.
 
-**2) Videos without motion can lower FVD** [L23, pp. 20–21; 1, Table 2]
+| Background | Seeds | α = 0 | 0.25 | 0.5 | 1 | 4 | Blur |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Simple | 0–4 | 1.05 ± 0.11 | 3.52 ± 0.28 | 10.03 ± 0.53 | 31.55 ± 1.10 | 295.33 ± 2.04 | **438.77 ± 5.79** |
+| Tennis | 0–2 | 5.66 ± 0.78 | 14.60 ± 4.92 | 38.51 ± 7.91 | 118.77 ± 14.51 | **1438.13 ± 53.59** | 1143.52 ± 7.38 |
+| Asphalt | 0–2 | 4.47 ± 0.62 | 21.99 ± 9.52 | 75.55 ± 15.83 | 257.35 ± 21.37 | 1646.33 ± 32.62 | **2136.50 ± 57.80** |
 
-- When the videos of generative models are replaced by frozen videos (w/o motion), FVD increases.
-- However, when the frozen videos are resampled to minimize FVD (FVD*), the I3D-based FVD drops by 45–47% on UCF-101.
-- On Sky Time-lapse, the resampled frozen videos reach an FVD similar to or better than the original videos with motion.
+For the report's multipliers, divide each unrounded mean by the same background's α = 0 mean. Use `stats/all_seeds/` for Table 2. The earlier parent directory includes α = 4 only for seed 0.
 
-**Table 2. Results of probing the temporal perceptual null space of FVD (UCF-101, I3D features).**
+## Rendered examples and plots
 
-| Model | FVD | FVD (w/o motion) | FVD* (w/o motion) |
-|---|---|---|---|
-| DIGAN | 562.36 | 1303.13 | 715.96 (−45.1%) |
-| TATS | 329.92 | 1157.69 | 616.25 (−46.8%) |
-| PVDM | 348.81 | 1135.61 | 605.09 (−46.7%) |
+Seed 0, clip 0. Follow the ball near mid-flight to see how the trajectories separate.
 
-*From [1, Table 2], UCF-101 rows and I3D columns only.*
-- *We do not reproduce this experiment, since it requires pretrained video generative models and the resampling procedure of [1].*
-- *Instead, we measure the FVD of frozen real clips as a simple check of the same idea (see `project_scripts/3_reproduction.md`).*
-
-### 4) Question of this project
-
-- Ge et al. test temporal sensitivity in two ways:
-  - with image distortions such as blur, which also lower frame quality, and
-  - with frozen videos, which remove motion altogether.
-- This project asks whether FVD responds to errors that affect motion only, in the spirit of the "consistent ≠ realistic motion" pitfall [L23, p. 21].
-- The project proceeds in two steps.
-  1) Reproduction. We reproduce the UCF-101 motion blur experiment of Ge et al. [1, Table 1] as a baseline.
-  2) Extension. We render projectile motion in which the vertical acceleration deviates from constant gravity by a controlled amount.
-     - The appearance and the start and end points of the trajectory are kept fixed, so that every video is smooth and temporally consistent but physically incorrect to a known degree.
-     - We measure how FVD changes with the magnitude of this physical error.
-     - We hypothesize that FVD preserves the ordering of physical error, without presupposing that it fails.
-     - We compare its response with that to a small blur applied to physically correct motion.
-
-## Extension: Rendered Projectile Motion (Preview)
-
-Each grid shows one clip at frames 0, 5, 10, 15 (columns) for α = 0, 0.25, 0.5, 1, 4 and a blurred normal clip (rows). The start and end positions are identical across α; only the mid-flight height changes.
-
-| Simple | Tennis court | Asphalt |
+| Simple | Tennis | Asphalt |
 |:---:|:---:|:---:|
-| <img src="figures/simple_clip0.png" width="280"> | <img src="figures/tennis_clip0.png" width="280"> | <img src="figures/asphalt_clip0.png" width="280"> |
+| ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
 
-## References
+| UCF-101 blur severity | Projectile motion (α through 1) |
+|:---:|:---:|
+| ![Reproduction](experiments/result/reproduction/stats/reproduction.png) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
 
-> [L19] S. Y. Chun, Lecture 19 — Evaluating generative models: what the numbers measure, and what they miss. *430.758 Topics in Signal Processing: Generative Diffusion Models*, Seoul National University, Fall 2026.
+## Reproduction
 
-> [L23] S. Y. Chun, Lecture 23 — Video diffusion models. *430.758 Topics in Signal Processing: Generative Diffusion Models*, Seoul National University, Fall 2026.
+Start with [environment setup](project_scripts/0_environment.md), [paper settings](project_scripts/1_paper_settings.md), [evaluation pipeline](project_scripts/2_eval_pipeline.md) and [storage layout](experiments/project/STORAGE.md). Run the commands below from `experiments/` after preparing the required data, weights and features. Large clip and latent arrays are stored separately.
 
-> [1] S. Ge, A. Mahapatra, G. Parmar, J.-Y. Zhu, and J.-B. Huang. On the content bias in Fréchet video distance. In *CVPR*, 2024. arXiv:2404.12391.
+Use a separate working copy for generation. Move existing preview folders and VideoMAE output CSV/JSON pairs aside there before regenerating them. The scripts protect existing outputs. The scoring commands below use fresh output directories.
 
-> [2] T. Unterthiner, S. van Steenkiste, K. Kurach, R. Marinier, M. Michalski, and S. Gelly. Towards accurate generative models of video: A new metric & challenges. arXiv:1812.01717, 2018.
+| Target | Command |
+|---|---|
+| Check A after clean and severity-5 feature extraction | `python scripts/run_checkA.py --out result/checkA/rerun` |
+| Table 1 and severity plot | `python scripts/run_reproduction.py --seed 0 --out result/reproduction/rerun` |
+| Table 1 VideoMAE-v2 including frozen clips | `python scripts/run_videomae.py --seed 0 --include-frozen --resume` |
+| Render previews (Tennis and Asphalt require the seed 1 UCF cache) | `python -m project.render --preview --dataset all --seed 0` |
+| Generate Table 2 features, including remaining α = 4 seeds | `python -m project.render --full && python -m project.render --full --complete-alpha4` |
+| Table 2 and trajectory error plot | `python scripts/run_extension.py --all-alpha4 --out result/extension/rerun` |
 
-> [3] M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, and S. Hochreiter. GANs trained by a two time-scale update rule converge to a local Nash equilibrium. In *NeurIPS*, 2017.
+See the [reproduction notes](project_scripts/3_reproduction.md) and [extension design](project_scripts/4_extension.md) for intermediate steps. The linked CSVs above contain the final results.
+
+## GPU use and AI disclosure
+
+The report estimates approximately **5 GPU-hours on an NVIDIA RTX A6000**. The author conducted the experiments and reviewed the results. ChatGPT and Claude assisted with experimental design, implementation, analysis and manuscript preparation.
+
+## Credits and license
+
+The evaluation code in [experiments](experiments/) incorporates [Chanyoung Kim's fork](https://github.com/chanyoung4math/content-debiased-fvd) of [Songwei Ge et al.'s implementation](https://github.com/songweige/content-debiased-fvd) for [On the Content Bias in Fréchet Video Distance](https://arxiv.org/abs/2404.12391) (CVPR 2024). The upstream code carries the [MIT License](experiments/LICENSE), copyright 2024 Songwei Ge.
+
+[Original course overview and lecture notes](https://github.com/chanyoung4math/snu-fall-2026-signal-processing/blob/a90ca63e75173ad6bc53716e04eb199cbaeeb9ba/README.md)
