@@ -2,7 +2,13 @@
 
 Design and results of the extension experiments, which test whether FVD preserves the ordering of physical error magnitudes in rendered projectile motion.
 
-Code: `project/render.py`, `scripts/run_extension.py` (content-debiased-fvd). Results: `result/extension/stats/` (`extension.csv`, `summary.csv`, `summary.json`, `extension.png`).
+Code: `project/render.py`, `scripts/run_extension.py`. Results: `result/extension/stats/` (`extension.csv`, `summary.csv`, `summary.json`, `extension.png`), and rendering previews in `result/extension/data/preview/`.
+
+**Links**
+- Project page: https://github.com/chanyoung4math/snu-fall-2026-signal-processing
+- Code and results: https://github.com/chanyoung4math/content-debiased-fvd
+- Statistics of this part: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/extension/stats
+- Rendering previews: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/extension/data/preview
 
 ---
 
