@@ -168,17 +168,17 @@ G. Your own topic (자유 주제)
 # 최종 체크리스트
 ------------------------------------------------------------------------
 
-[ ] track 선택 (A~G; G는 proposal에서 승인 필요)
-[ ] 재현할 방법/논문 선택 (본인 논문 X), 강의 예제·논문 수치와 대조 가능한 결과
-[ ] 12/2(수) proposal 1페이지 eTL 제출
+- [ ] track 선택 (A~G; G는 proposal에서 승인 필요)
+- [ ] 재현할 방법/논문 선택 (본인 논문 X), 강의 예제·논문 수치와 대조 가능한 결과
+- [ ] 12/2(수) proposal 1페이지 eTL 제출
     - problem / method to reproduce / baseline & metric / data /
       expected result / compute plan (+ extension, risk & fallback 권장)
-[ ] 예산 약 10 GPU-hours 이내 (GPU 1개 또는 Colab), 작은 데이터 or 사전학습 모델(inference만)
-[ ] 재현 수치가 일치하거나 차이를 설명
-[ ] 가설이 명시된 확장 질문 하나
-[ ] 여러 seed, error bar, ablation, 실패 원인 분석
-[ ] NeurIPS 스타일 4페이지, caption 달린 그림
-[ ] 저장소: 그림별 명령어가 적힌 README, 고정 seed, 모든 수치의 config
-[ ] 생성형 AI 사용 명시 (도구 / 사용 방식 / 결과물)
-[ ] 12/21(월) final report 4페이지 + 코드 URL eTL 제출
-[ ] 개인 프로젝트, 수업 중 발표 없음, Assignments(20%)에 반영
+- [ ] 예산 약 10 GPU-hours 이내 (GPU 1개 또는 Colab), 작은 데이터 or 사전학습 모델(inference만)
+- [ ] 재현 수치가 일치하거나 차이를 설명
+- [ ] 가설이 명시된 확장 질문 하나
+- [ ] 여러 seed, error bar, ablation, 실패 원인 분석
+- [ ] NeurIPS 스타일 4페이지, caption 달린 그림
+- [ ] 저장소: 그림별 명령어가 적힌 README, 고정 seed, 모든 수치의 config
+- [ ] 생성형 AI 사용 명시 (도구 / 사용 방식 / 결과물)
+- [ ] 12/21(월) final report 4페이지 + 코드 URL eTL 제출
+- [ ] 개인 프로젝트, 수업 중 발표 없음, Assignments(20%)에 반영
