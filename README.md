@@ -47,9 +47,11 @@ For the report's multipliers, divide each unrounded mean by the same background'
 
 Seed 0, clip 0. Follow the ball near mid-flight to see how the trajectories separate.
 
-| Simple | Tennis | Asphalt |
-|:---:|:---:|:---:|
-| ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
+| Environment | Preview |
+|:---:|:---:|
+| Simple | ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) |
+| Tennis | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) |
+| Asphalt | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
 
 | UCF-101 blur severity | Projectile motion (α through 1) |
 |:---:|:---:|
