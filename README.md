@@ -61,7 +61,6 @@ Individual mini-project (Track E: Evaluation and memorization, L19–20). The pr
   - [ ] (Optional) Features shared as a zip file in a GitHub Release
   - [ ] Storage location and request procedure stated in the README
 
-
 ## Project Motivation
 
 ### 1) FVD inherits the properties of FID (Lecture 19, p: 6, 7, 8, 12, 17)
