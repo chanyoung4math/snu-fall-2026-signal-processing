@@ -90,7 +90,7 @@ Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 - In the spatiotemporal setting (ST), the distortion parameters are sampled independently for each frame, so that individual frames are degraded to a similar extent but the video becomes temporally inconsistent [1, Sec. 3].
 - Since FID is almost unchanged from S to ST, the two sets differ only in temporal quality; nevertheless, FVD increases only moderately.
 
-**Table 1.**
+**Table 1. Analyzing FVD temporal sensitivity with video distortions.**
 | Metric | Distortion | UCF-101 | Sky Time-lapse | FaceForensics | Taichi-HD | SSv2 | Kinetics-400 |
 |---|---|---|---|---|---|---|---|
 | FID | S | 133.15 | 79.11 | 80.42 | 169.76 | 100.65 | 112.22 |
@@ -102,7 +102,7 @@ Ge et al. [1] support the two claims of Lecture 23 with two experiments.
 
 The limited sensitivity is a property of the I3D features. When I3D is replaced by self-supervised VideoMAE-v2 features, the same corruption produces a much larger increase [1, Table 5]:
 
-**Table 5. (partly)**
+**Table 5. Results of analyzing the temporal sensitivity of FVD. (partly)**
 | UCF-101, motion blur | FID | FVD (I3D) | FVD (VideoMAE-v2-SSv2) |
 |---|---|---|---|
 | S | 133.15 | 1460.18 | 277.10 |
