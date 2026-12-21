@@ -2,9 +2,15 @@
 
 **[Final report (PDF, 4 pages)](project_report_ChanyoungKim.pdf)** · Chanyoung Kim · Seoul National University · Fall 2026 · 430.758 Topics in Signal Processing (Diffusion Models) · Track E
 
+[Grading criteria](project_criteria.md) · [Evidence by criterion](todo-list.md) · [Full reproduction guide](experiments/README.md)
+
+The [original proposal](proposal.tex) requested Track G. The submitted PDF identifies the final evaluation study as Track E. The results below follow the PDF.
+
 ## Research question and findings
 
 Does Fréchet Video Distance (FVD) increase as a smooth trajectory departs from constant gravity? We varied vertical acceleration while holding appearance and trajectory endpoints fixed.
+
+**Hypothesis.** Within each background and seed, I3D FVD increases strictly across α = 0, 0.25, 0.5, 1 and 4. A tie or reversal at any adjacent pair would contradict this prediction for that run.
 
 **I3D FVD ranked the five error levels correctly in all 11 background–seed runs.** Yet a one-pixel Gaussian blur on physically correct motion produced a higher mean FVD than the largest acceleration error on Simple and Asphalt. Tennis reversed that comparison. The ordering holds within these controlled scenes. A score alone cannot identify the cause of a mismatch.
 
@@ -29,6 +35,8 @@ Seed 0 selects 2,048 distinct videos, one 16-frame 128 × 128 clip each. S uses 
 | FVD (I3D) | 1449.59 | 1663.08 | +14.7% | 907.37 |
 | FVD (VideoMAE-v2, SSv2) | 287.81 | 861.25 | +199.2% | 796.66 |
 
+Ge et al. report changes of +0.4%, +16.8% and +213.4%, respectively. The sign of the small FID change differs. Both FVD models rank ST above S at every severity. [Part A](project_scripts/3_reproduction.md) discusses sampling and blur implementation differences.
+
 Check A gives an I3D FVD of **73.98** between clean sets sampled with seeds 0 and 1. For the paired blur test, VideoMAE-v2 shows a much larger relative response to temporal inconsistency than I3D.
 
 ### Table 2 · Controlled acceleration errors
@@ -45,13 +53,15 @@ For the report's multipliers, divide each unrounded mean by the same background'
 
 ## Rendered examples and plots
 
-Seed 0, clip 0. Follow the ball near mid-flight to see how the trajectories separate.
+**Figure 1.** Each GIF shows seed 0, clip 0. From left to right, α = 0, 0.25, 0.5, 1 and 4. The paths separate around mid-flight and meet at the endpoints.
 
 | Environment | Preview |
 |:---:|:---:|
 | Simple | ![Simple](experiments/result/extension/data/preview/simple_seed0/clip0.gif) |
 | Tennis | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) |
 | Asphalt | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
+
+**Figure 2.** The top plot compares fixed and frame-varying blur across five severities. The bottom plot shows mean I3D FVD with ±1 sample SD shading and a dashed blur baseline. It stops at α = 1. Table 2 includes α = 4 for every seed. These figures supplement the PDF.
 
 | Experiment | Result |
 |:---:|:---:|
@@ -60,24 +70,28 @@ Seed 0, clip 0. Follow the ball near mid-flight to see how the trajectories sepa
 
 ## Reproduction
 
-Start with [environment setup](project_scripts/0_environment.md), [paper settings](project_scripts/1_paper_settings.md), [evaluation pipeline](project_scripts/2_eval_pipeline.md) and [storage layout](experiments/project/STORAGE.md). Run the commands below from `experiments/` after preparing the required data, weights and features. Large clip and latent arrays are stored separately.
+**Check both tables and rebuild Figure 2 from committed CSVs** in the original checkout. After installing [dependencies](experiments/requirements.txt), run this from the repository root with a new output directory. Omit `--plots rebuilt-plots` for a standard-library-only numerical check.
 
-Use a separate working copy for generation. Move existing preview folders and VideoMAE output CSV/JSON pairs aside there before regenerating them. The scripts protect existing outputs. The scoring commands below use fresh output directories.
+```bash
+python experiments/scripts/check_report.py --plots rebuilt-plots
+```
 
-| Target | Command |
+**Full experiment commands.** Follow the [isolated setup and input preparation](experiments/README.md) first. Run these commands from the isolated `experiments/` directory. Each row corresponds to a stage in the guide. Run each stage once. Check A writes to its default directory so Table 1 can read the baseline.
+
+| Output | Command after prerequisites |
 |---|---|
-| Check A after clean and severity-5 feature extraction | `python scripts/run_checkA.py --out result/checkA/rerun` |
-| Table 1 and severity plot | `python scripts/run_reproduction.py --seed 0 --out result/reproduction/rerun` |
-| Table 1 VideoMAE-v2 including frozen clips | `python scripts/run_videomae.py --seed 0 --include-frozen --resume` |
-| Render previews (Tennis and Asphalt require the seed 1 UCF cache) | `python -m project.render --preview --dataset all --seed 0` |
-| Generate Table 2 features, including remaining α = 4 seeds | `python -m project.render --full && python -m project.render --full --complete-alpha4` |
-| Table 2 and trajectory error plot | `python scripts/run_extension.py --all-alpha4 --out result/extension/rerun` |
+| Figure 1 · all GIFs, frame grids and height plots | `python -m project.render --preview --dataset all --seed 0` |
+| Check A · clean and severity-5 features | `python scripts/run_checkA.py` |
+| Table 1 and Figure 2 top · FID and I3D | `python scripts/run_reproduction.py --seed 0` |
+| Table 1 · VideoMAE-v2 | `python scripts/run_videomae.py --seed 0 --include-frozen --resume` |
+| Table 2 · render and extract | `python -m project.render --full && python -m project.render --full --complete-alpha4` |
+| Table 2 and Figure 2 bottom · all seeds | `python scripts/run_extension.py --all-alpha4` |
 
-See the [reproduction notes](project_scripts/3_reproduction.md) and [extension design](project_scripts/4_extension.md) for intermediate steps. The linked CSVs above contain the final results.
+The all-background preview command replaces both preview steps in the guide and requires the seed 1 UCF cache. See [paper settings](project_scripts/1_paper_settings.md), [pipeline](project_scripts/2_eval_pipeline.md) and [extension analysis](project_scripts/4_extension.md).
 
 ## GPU use and AI disclosure
 
-The report estimates approximately **5 GPU-hours on an NVIDIA RTX A6000**. The author conducted the experiments and reviewed the results. ChatGPT and Claude assisted with experimental design, implementation, analysis and manuscript preparation.
+The report estimates approximately **5 GPU-hours on an NVIDIA RTX A6000**. The author conducted the experiments and reviewed the results. ChatGPT and Claude assisted with experimental design, implementation, analysis and manuscript preparation. Their contributions included experimental plans, code drafts, interpretations of result tables and report text. ChatGPT also prepared repository documentation and the CSV verification script.
 
 ## Credits and license
 
