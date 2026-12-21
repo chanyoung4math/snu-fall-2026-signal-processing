@@ -1,6 +1,8 @@
 # 3. Part A: Reproduction of the Content Bias in FVD
 
-This part reproduces the UCF-101 motion blur experiment of Ge et al. [1, Table 1] and adds a simple check inspired by their frozen-video experiment [1, Table 2]. The paper settings and our choices for settings not reported in the paper are described in `1_paper_settings.md`; the code is described in `2_eval_pipeline.md`.
+This part reproduces the UCF-101 motion blur experiment of Ge et al.
+- [1, Table 1] and adds a simple check inspired by their frozen-video experiment [1, Table 2].
+- The paper settings and our choices for settings not reported in the paper are described in `1_paper_settings.md`; the code is described in `2_eval_pipeline.md`.
 
 | Section | Content | Status |
 |---|---|---|
