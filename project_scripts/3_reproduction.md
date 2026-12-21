@@ -85,13 +85,13 @@ python scripts/run_checkA.py        # A-3 is filled in when the severity-5 featu
 | A-1, seed 0 | 63.57 | 0.86 |
 | A-1, seed 1 | 65.17 | 0.88 |
 | A-2 | 73.98 | 1 |
-| A-3, S severity 5 | (pending) | |
-| A-3, ST severity 5 | (pending) | |
+| A-3, S severity 5 | 2288.93 | 30.9 |
+| A-3, ST severity 5 | 2480.75 | 33.5 |
 
 - **A-1.** The distance between our clean sets and the public reference statistics (63.6 and 65.2) is smaller than the distance between our two disjoint clean sets (74.0). Our pipeline is therefore consistent with that of the authors, up to sampling noise.
 - **A-1 is not zero** because the public statistics are computed from a different sample of 2,048 UCF-101 clips.
 - **A-2.** Two samples of the same distribution differ by an FVD of about 74 at this sample size. Differences of this order are not interpreted as meaningful. For comparison, the published change from S to ST is about 245 (1460.18 to 1705.27).
-- **A-3** is computed once the severity-5 features of Experiment 1 exist.
+- **A-3.** Strong blur raises FVD to about 31–34 times the noise baseline, so FVD clearly responds to strong corruption.
 
 ---
 
@@ -103,16 +103,21 @@ Each of the ten corrupted sets (S and ST at five levels) is compared with the cl
 |---|---|
 | Corrupt the clean clips (`project/corrupt_ucf.py`) | `result/reproduction/data/{S,ST}_sev{1-5}_seed0.npy` with the sampled blur angles |
 | Extract I3D features (`project/extract_latents.py`) | `result/reproduction/latent/i3d_{S,ST}_sev{1-5}_seed0.npy` |
-| Compute FVD and FID (`run_exp1`) | `result/reproduction/stats/` |
+| Compute FVD and FID (`scripts/run_reproduction.py`) | `result/reproduction/stats/` |
 
-**Results (to be completed)**
+**Results** (seed 0; FID uses Clean-FID on all 16 frames; statistics in `result/reproduction/stats/`)
 
 | Metric | Distortion | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 | Average | Published |
 |---|---|---|---|---|---|---|---|---|
-| FID | S | | | | | | | 133.15 |
-| FID | ST | | | | | | | 133.69 (+0.4%) |
-| FVD | S | | | | | | | 1460.18 |
-| FVD | ST | | | | | | | 1705.27 (+16.8%) |
+| FID | S | 31.49 | 75.40 | 126.94 | 169.78 | 194.02 | 119.53 | 133.15 |
+| FID | ST | 28.64 | 72.19 | 124.69 | 168.13 | 189.28 | 116.59 (−2.5%) | 133.69 (+0.4%) |
+| FVD | S | 306.98 | 892.72 | 1661.00 | 2098.30 | 2288.93 | 1449.59 | 1460.18 |
+| FVD | ST | 416.83 | 1147.03 | 1931.90 | 2338.86 | 2480.75 | 1663.08 (+14.7%) | 1705.27 (+16.8%) |
+| FVD | ST vs. S per level | +35.8% | +28.5% | +16.3% | +11.5% | +8.4% | | |
+
+- **The pattern is reproduced.** From S to ST, FID changes by only −2.5%, while FVD increases by 14.7% (published: +0.4% and +16.8%).
+- **Absolute values are close.** The average FVD of S differs from the published value by 0.7%, and that of FID by about 10%.
+- **The relative change shrinks with severity** (from +35.8% at level 1 to +8.4% at level 5): when frames are strongly degraded, frame quality dominates FVD and temporal inconsistency contributes relatively less.
 
 ---
 
@@ -145,21 +150,28 @@ Together with Part B, this check places three kinds of degradation on the same F
 | Physical error (Part B) | Unchanged | Present but physically incorrect |
 | Motion blur (S / ST) | Degraded | Correct (S) or temporally inconsistent (ST) |
 
-Outputs (planned): `result/reproduction/data/frozen_seed0.npy`, `result/reproduction/latent/i3d_frozen_seed0.npy`, and a row `frozen` in the statistics of Experiment 1.
+Outputs: `result/reproduction/data/frozen_seed0.npy`, `result/reproduction/latent/i3d_frozen_seed0.npy`, and a row `frozen` in the statistics of Experiment 1.
 
-**Results (to be completed)**
+**Results**
 
-| Set | FVD vs. clean | Ratio to A-2 |
-|---|---|---|
-| Frozen | | |
-| S, average over levels | | |
-| ST, average over levels | | |
+| Set | FID vs. clean | FVD vs. clean | FVD ratio to A-2 |
+|---|---|---|---|
+| Frozen | 7.84 | 907.37 | 12.3 |
+| S, average over levels | 119.53 | 1449.59 | 19.6 |
+| ST, average over levels | 116.59 | 1663.08 | 22.5 |
+| S, level 2 (for comparison) | 75.40 | 892.72 | 12.1 |
+
+- **FVD detects the absence of motion.** The frozen set lies about 12 times above the noise baseline, while its frames are almost indistinguishable from real frames (FID 7.84).
+- **The penalty is moderate.** Removing all motion costs about as much FVD as a level-2 spatial blur (907 vs. 893), even though the frames of the frozen set are much closer to real frames (FID 7.8 vs. 75.4). This is consistent with the statement that FVD rewards sharp frames more than motion [L23, p. 24].
 
 ---
 
 ## 3.5. Results and Discussion
 
-To be completed after the experiments.
+- Check A shows that our pipeline matches that of the authors (A-1 < A-2) and that FVD responds clearly to strong corruption (A-3).
+- Experiment 1 reproduces the content bias: FID is nearly unchanged from S to ST, and FVD increases only moderately (+14.7% vs. +16.8% published).
+- The frozen-clip check shows that FVD penalizes the removal of motion, but only as much as a moderate blur.
+- Remaining differences: a single seed; blur parameters defined for 224 × 224 and applied at 128 × 128; implementation of motion blur (`imagecorruptions`) not specified in [1].
 
 ---
 
