@@ -1,318 +1,200 @@
 # Mini-project Todo — FVD Sensitivity to Physical Plausibility
 
 - **Track:** E. Evaluation and memorization (L19–20)
-- **마감:** Mon 12/21 — 4페이지 report + code URL, eTL 제출
+- **마감:** Mon 12/21 23:59 — 4페이지 report (참고문헌 포함, appendix 없음) + code URL, eTL 제출
 - **우선순위:** 1. Reproduction (required) → 2. Extension (important) → 3. Further Extension (if time)
-- **작업 규칙:** 코드는 `content-debiased-fvd` fork의 새 브랜치에 커밋, merge는 검토 후 직접
-- **제출물 정리:** 각 실험이 끝날 때마다 그 실험의 Make file을 바로 정리
-- **파일 경로 규칙:** `results/{실험 이름}/{파일 이름}`
+- **작업 규칙:** 코드는 `content-debiased-fvd` fork의 새 브랜치에 커밋, PR base는 `main`, merge는 검토 후 직접
+- **역할:** Claude 리뷰·문서, GPT 코드·커밋, 사용자 merge·서버 실행
+- **파일 경로 규칙:** `result/{실험}/{data,latent,stats}/` (`project/STORAGE.md`)
+  - 커밋: README, `.json`, `.csv`, `.png`, preview `.gif`
+  - 서버에만: `.npy`, `.npz`, `.pkl`, 로그
+- **세부 내용 위치:** 4페이지 제한이라 상세 설정·검증은 GitHub README와 `project_scripts/`에 둠
 
 ---
 
-## 구성
+## 구성 (4페이지)
 | 위치 | 내용 |
 |---|---|
-| 1. Introduction | 질문: FVD가 물리 오차를 반영하는가? |
-| 2. Background | FVD 정의 식, I3D 한 문단, Ge et al.의 content bias |
-| 3. Part A: Reproduction | 설정, Tab. 1, 차이의 원인 |
-| 4. Part B: Physical-error sensitivity | Fig. 1, Fig. 2, 인접 단계 비교, blur 비교, 저장 데이터 요약 표 |
-| 5. Discussion & Limitations | 도메인 차이, 표본 수 불확실성, FVD mean ± std와 noise baseline |
-| AI Disclosure | 5절 바로 다음 |
-| App. A | I3D 구조와 학습 방법 상세 |
-| App. B | 측정 신뢰도 check |
-| App. C | 구현과 재현: GitHub, 실행 명령, seed, config |
+| Abstract | 키워드 배치 완료 → LLM으로 문장화 |
+| 1. Introduction | 3문단: ① video generation과 metric(FID, FVD) ② physical plausibility와 FVD의 한계(content bias) ③ 이 연구(측정 대상, 방법, 의의) — 키워드 배치 완료 |
+| 2. Reproduction | 설정, Tab. 1, Check A, 차이의 원인 |
+| 3. Extension | 설계(가속도 오차, 3개 데이터셋), Fig. 1, Fig. 2 |
+| 4. Discussion & Limitations | confound(오차가 궤적을 항상 위로 부풀림), 표본 수, 도메인 차이 |
+| AI Disclosure | ChatGPT + Claude |
+| References | `ref.bib` (인용 정보 확인 완료) |
 
 ## Submission Files
 
-- [ ] Proposal
+- [x] Proposal
   - [x] 1페이지 proposal (12/2 eTL 제출 완료)
-  - [x] Track 표기 수정 사항을 report에 반영 (Track G → Track E)
+  - [x] Track 표기 수정 (Track G → Track E)
 - [ ] Project Folder (GitHub Repository)
   - [ ] eTL에 repository 링크 제출
   - [ ] Project scripts (`project_scripts/`)
-    - [x] `0_environment.md` — 환경 설정, 설치 명령, smoke test
+    - [x] `0_environment.md` — 환경 설정, 설치 명령, smoke test (imagecorruptions, setuptools 반영)
     - [x] `1_paper_settings.md` — 논문 설정 확인과 gap 정리
-    - [ ] `2_eval_pipeline.md` — `ucf_clips.py`, `corrupt_ucf.py`, `render.py`, `features.py` 설계와 검증 (`features.py` 완료)
-    - [ ] `3_reproduction.md` — Part A: Check A, Exp 1 결과
-    - [ ] `4_extension.md` — Part B: 렌더링 설계, Check B, Exp 2 결과
+    - [x] `2_eval_pipeline.md` — `features.py` 설계와 검증
+    - [ ] `3_reproduction.md` — Method, Check A-1/A-2 완료 / Exp 1 결과, A-3, frozen 결과 대기
+    - [ ] `4_extension.md` — 렌더링 설계, Check B, Exp 2 결과
     - [ ] `5_further_extension.md` — 추가 실험 (진행한 경우)
-  - [ ] Code
+  - [ ] Code (`content-debiased-fvd`)
     - [x] `project/features.py` (PR #1)
-    - [ ] `project/ucf_clips.py`, `project/corrupt_ucf.py`, `project/render.py`
-    - [ ] `scripts/` — 테스트, preview, 실행 스크립트
+    - [x] `project/ucf_clips.py` (PR #2)
+    - [x] `project/storage.py`, `STORAGE.md` (PR #3)
+    - [x] `project/extract_latents.py`, `scripts/run_checkA.py` (PR #4)
+    - [x] `project/corrupt_ucf.py`, `requirements.txt` (PR #5 → #6)
+    - [ ] `project/make_frozen.py`, `project/frame_fid.py`, `scripts/run_reproduction.py` (PR #7, 테스트 통과, merge 전)
+    - [ ] `project/render.py` 등 Extension 코드
   - [ ] Results (git에 커밋)
-    - [ ] `results/*/*.csv` — report의 모든 FID/FVD 수치
+    - [ ] `result/*/stats/*.csv` — report의 모든 FID/FVD 수치
     - [ ] `figures/` — report에 쓴 모든 figure
-    - [ ] `figures/examples/` — 렌더링 예시 영상 몇 개
+      - [x] `figures/basketball.png` (렌더링용 공)
+    - [ ] 렌더링 예시 GIF 몇 개
   - [ ] README
+    - [x] Motivation (L19, L23, Ge et al.)
     - [ ] 폴더 구조
     - [ ] figure/table마다 실행 명령 하나
-    - [ ] 고정 seed
-    - [ ] 모든 수치의 config
+    - [ ] 결과를 만든 code commit hash
+    - [ ] 고정 seed, 모든 수치의 config
 - [ ] Report
-  - [ ] 4페이지, NeurIPS style
-  - [ ] 모든 figure에 caption
+  - [ ] Abstract, Introduction 문장화 (키워드 배치 완료)
+  - [ ] Reproduction, Extension, Discussion
+  - [ ] 4페이지, NeurIPS style, 모든 figure에 caption
   - [ ] AI Disclosure 포함
   - [ ] eTL 제출
 - [ ] Numerical Results (Released upon Request)
-  - [ ] 서버에 보관할 것
-    - [ ] `*.npy` feature
-    - [ ] 렌더링 영상
-    - [ ] UCF-101 clip 캐시
-  - [ ] (선택) feature를 GitHub Release에 zip으로 공유
+  - [ ] 서버 보관: data·latent `.npy`, 렌더링 영상 (seed 0 영상은 모든 데이터셋에서 반드시 보관)
   - [ ] README에 보관 위치와 요청 방법 명시
-
-- 실험별 파일은 각 실험의 **Make file** 항목과 맨 아래 **Submission Files 표** 참고
 
 ---
 
 ## 0. Environment Setting
-- [x] conda 환경 `cdfvd` 생성
-  - torch 2.5.1+cu121, torchvision 0.20.1, PyAV 16.0.1
-- [x] I3D smoke test
-  - FVD(a, a) ≈ 0
-  - FVD(a, b) = 48.9
-- [x] UCF-101 smoke test
-  - 공개 I3D stats 로드
-  - 예제 영상 16개 FVD 계산
-- [x] `.gitignore` 정리
-  - `data_download/`, `outputs/`, `example_videos/`, `**/fvd_stats_cache/`, `*.rar`, `*.npy`, `*.pkl`
-- [x] UCF-101 준비
-  - [x] Download: `data_download/UCF101.rar` (6,932,971,618 bytes)
-  - [x] Extract: `unrar t` → All OK, `unrar x`
-  - [x] Verify: `.avi` 13,320개, 클래스 101개
+- [x] conda 환경 `cdfvd` (Python 3.10, torch 2.5.1+cu121, torchvision 0.20.1, PyAV 16.0.1, numpy 2.2.6)
+- [x] I3D smoke test: FVD(a, a) ≈ 0, FVD(a, b) = 48.9
+- [x] UCF-101 smoke test: 공개 I3D stats 로드, 예제 영상 16개 FVD
+- [x] `.gitignore` 정리 (`*.egg-info/` 포함)
+- [x] UCF-101 준비: 13,320 `.avi`, 101 클래스
+- [x] 추가 패키지: `imagecorruptions==1.1.2`, `setuptools==80.9.0`, `clean-fid==0.1.35`, `matplotlib`
+- [x] `requirements.txt` (code 저장소 루트)
 
 ---
 
 ## 1. Part A - Reproduction (Required)
 
-### 1.1 논문과 설정 확인 (`project_scripts/1_paper_settings.md`)
-- [x] 재현 대상 수치의 출처 확인
-  - [x] 표 번호: Table 1 (motion blur, Table 5와 같은 값)
-  - [x] FID 133.15 → 133.69 (+0.4%)
-  - [x] FVD 1460.18 → 1705.27 (+16.8%)
-- [x] 데이터 설정 확인
-  - [x] clip 길이 (frame 수): 명시 없음 → 16 frame 선택
-  - [x] 해상도: 128×128
-  - [x] clip 수: 2,048
-- [ ] Corruption 설정 확인
-  - [ ] motion blur kernel 분포: 명시 없음 → [27] 파라미터 사용 제안 (확정 필요)
-  - [x] S: 모든 frame에 같은 kernel
-  - [x] ST: frame마다 새 kernel
-  - [x] severity 5단계 정의: [27]의 5단계
-- [x] 평균 방식 확인
-  - [x] S→ST 수치가 어떤 평균인지: 5단계 평균 후 (ST−S)/S
-- [x] 차이 기록
-  - [x] 우리 설정과 다른 점을 표로 정리 (rubric: "or the gap is explained")
-- [ ] 본인이 논문 직접 읽고 확인
+### 1.1 논문과 설정 확인
+- [x] 재현 대상: Table 1 UCF-101 열 (motion blur, Table 5와 같은 값)
+  - FID 133.15 → 133.69 (+0.4%), FVD 1460.18 → 1705.27 (+16.8%)
+- [x] 데이터: 2,048 clip, 128×128, 16 frame (frame 수는 우리 선택)
+- [x] Corruption 설정 확정
+  - [x] 논문에서 blur 언급 위치 확인 (Sec. 3 [27, 94], App. A)
+  - [x] 구현: `imagecorruptions` (ImageNet-C NumPy 재구현)
+  - [x] (radius, sigma) = (10,3), (15,5), (15,8), (15,12), (20,15)
+  - [x] 각도 U[−45°, 45°]: S는 clip마다 1개, ST는 frame마다
+  - [x] 128×128에 그대로 적용 (gap으로 기록)
+- [x] FID: Clean-FID, 16 frame 전부 (세트당 32,768장)
+- [x] 평균: 5단계 평균 후 (ST−S)/S
+- [x] Table 2는 재현하지 않음 → frozen-clip check로 대체 / Table 5(VideoMAE) 제외
 
-### 1.2 공통 코드
-- [x] `features.py` (content-debiased-fvd PR #1, 브랜치 `feat/features`)
-  - [x] Input: 영상 `(B,T,H,W,C)` uint8
-  - [x] Extract: I3D feature (400차원 logits, 224×224 bilinear resize)
-  - [x] Save: feature `.npy` + `.json`
-  - [x] Compute: 저장한 feature로 FVD 직접 계산
-  - [x] 주의 1: 세트마다 새로 계산 (cdfvd는 stats를 누적하고, `n_fake` 한도가 차면 이후 feature를 조용히 버림)
-  - [x] 주의 2: `n_fake='full'` 또는 정확한 수 지정 (영상 수가 `n_fake`보다 적으면 중복 샘플링)
-  - [x] Test (`scripts/test_features.py --seed 42`): CPU 검사, T1–T4 모두 PASS
-  - [ ] PR #1 merge
-- [ ] `ucf_clips.py` (브랜치 `feat/ucf-clips`, seed 기본값 0)
-  - [ ] clip 2,048개 샘플링 → `outputs/clips/ucf_clean_seed0`
-  - [ ] Check A-2용 겹치지 않는 세트 → `--exclude`
-  - [ ] PNG 격자로 눈으로 확인
-- [ ] `corrupt_ucf.py`
-  - [ ] S motion blur 구현
-  - [ ] ST motion blur 구현
-  - [ ] severity 5단계 구현
-  - [ ] Test: `example_videos/` 16개에 적용
-  - [ ] Verify: 결과 frame을 눈으로 확인
+### 1.2 코드
+- [x] `features.py` (PR #1) — T1–T4 PASS
+- [x] `ucf_clips.py` (PR #2) — seed 0, 1 (서로 겹치지 않음) 생성 완료
+- [x] `extract_latents.py` (PR #4)
+- [x] `corrupt_ucf.py` (PR #5 → #6)
+  - [x] 테스트 PASS (MSE가 severity에 따라 단조 증가, S≈ST)
+  - [x] preview PNG·GIF 눈으로 확인 (강도 단조 증가, S 방향 일정, ST 방향 변화)
+- [x] `make_frozen.py`, `frame_fid.py`, `run_reproduction.py` (PR #7)
+  - [x] 테스트 PASS (PNG 경로와 배열 경로 FID 일치: 128.937…, self FID ≈ 0)
+  - [ ] PR #7 merge
 
-### 1.3 Check A. 기준 stats와 측정 신뢰도 (UCF-101)
-- [ ] **Check A-1 공개 stats 일치**
-  - [ ] Compute: 깨끗한 UCF-101 clip 2,048개의 I3D feature를 직접 계산
-  - [ ] Compare: 공개 stats(`i3d_ucf101_2048_res128_len16_skip1_seed0.pkl`)와의 FVD
-  - [ ] Judge: same-distribution 수준인지 (우리 pipeline이 Ge et al.과 같은지)
-  - [ ] Make file: `results/checkA1_public_stats/clean_seed{n}.npy`
-- [ ] **Check A-2 same-distribution**
-  - [ ] Compute: 깨끗한 clip 세트 A, B를 독립적으로 뽑아 I3D feature 계산
-  - [ ] Compare: FVD(A, B)
-  - [ ] Judge: 이 값을 noise baseline으로 기록
-  - [ ] Make file: `results/checkA2_same_dist/clean_A_seed{n}.npy`, `clean_B_seed{n}.npy`
-- [ ] **Check A-3 detectability**
-  - [ ] Compute: Exp 1의 `S_sev5`, `ST_sev5` feature 재사용
-  - [ ] Compare: clean 대비 FVD
-  - [ ] Judge: noise baseline보다 확실히 큰지
-- [ ] **Check A 결과 정리**
-  - [ ] Make file: `results/checkA/checkA.csv` (A-1–A-3 FVD 값)
+### 1.3 Check A. 측정 신뢰도
+- [x] **A-1 공개 stats 일치:** seed 0 = 63.57, seed 1 = 65.17
+- [x] **A-2 same-distribution:** 73.98 (noise 기준선)
+- [x] Judge: A-1 < A-2 → pipeline 일치
+- [ ] **A-3 detectability:** `run_checkA.py` 재실행 (④ 이후)
 
 ### 1.4 Exp 1. Content-bias reproduction
-- [ ] Run
-  - [ ] 2,048 clip
-  - [ ] severity 5단계 × S / ST
-  - [ ] seed 1개로 먼저
-- [ ] Compute
-  - [ ] I3D FVD
-  - [ ] frame-level FID (`clean-fid` 등 기존 라이브러리)
-- [ ] Compare
-  - [ ] severity 평균 S→ST 변화율
-  - [ ] 논문 수치와 비교
-- [ ] Make file
-  - [ ] `results/exp1_content_bias/clean_seed{n}.npy`
-  - [ ] `results/exp1_content_bias/S_sev{1-5}_seed{n}.npy`
-  - [ ] `results/exp1_content_bias/ST_sev{1-5}_seed{n}.npy`
-  - [ ] `results/exp1_content_bias/exp1.csv` (severity별 FID/FVD, S→ST 평균, 논문 수치)
-- [ ] README 기록
-  - [ ] 공개 reference stats 사용 명시 (cdfvd가 다운로드, 재배포하지 않음)
-
-### 1.5 Deliverables (Reproduction)
-- [ ] Check A Make file 정리
-- [ ] Exp 1 Make file 정리
-- [ ] Tab. 1 초안 작성
+- [x] blur 10세트 생성 (`result/reproduction/data/{S,ST}_sev{1-5}_seed0.npy`)
+- [x] blur I3D latent 10개 추출
+- [x] frozen 세트 생성 및 latent 추출
+- [ ] ④ `run_reproduction.py` 실행 (FVD + Clean-FID, 진행 중)
+- [ ] 결과 확인
+  - [ ] S→ST 변화율 (FID, FVD) vs. 논문
+  - [ ] frozen FVD
+  - [ ] `reproduction.csv`, `summary.csv`, `reproduction.png`
+- [ ] `3_reproduction.md` 결과 채우기
+- [ ] Tab. 1 초안
+- [ ] (시간 되면) seed 3개
 
 ---
 
 ## 2. Part B - Extension (Important) — Physical-error sensitivity
 
-### 2.1 실험 설계 이해와 확정
-- [ ] 렌더링 설계 설명 듣기
-- [ ] 설계 확정
-  - [ ] 가속도 오차: $a_\alpha(\tau)=-g+\alpha g\cos(2\pi\tau)$, $g=1.5$
-  - [ ] 오차 단계: $\alpha\in\{0,0.25,0.5,1\}$ (최대 편차 $\approx 9.73\alpha$ px, 128×128)
-  - [ ] 추가 조건: 정상 + blur $\sigma=1$
-  - [ ] detectability용: $\alpha=4$
-  - [ ] same-distribution용: 독립 정상 세트
-  - [ ] paired 설계: 같은 seed 안에서 초기 상태와 외관을 짝지어 맞춤
-  - [ ] 화면 이탈 방지: 초기 상태 범위 설정
+### 2.1 설계 (확정)
+- [x] 연구 질문: FVD가 물리 오차 크기의 순서를 보존하는가 (실패를 전제하지 않음)
+- [x] 가속도 오차: $a_\alpha(\tau)=-g+\alpha g\cos(2\pi\tau)$, $g=1.5$, $\tau\in[0,1]$
+  - 시작·끝의 위치와 속도 동일, 최대 편차 $\approx 9.73\alpha$ px ($\tau=0.5$)
+- [x] 오차 단계: $\alpha\in\{0,0.25,0.5,1\}$, 감지 확인용 $\alpha=4$
+- [x] 비교 구조: seed마다 독립 정상 reference $R$, $D_\alpha=\mathrm{FVD}(R,V_\alpha)$, $D_0$이 noise 기준선
+- [x] 추가 조건: 정상 + blur $\sigma=1$
+- [x] x축은 $\alpha$ 그대로 (보조로 최대 위치 차이 px) — 새 지표 이름 만들지 않음 (PIS-state 제외)
+- [x] 통계: Table은 평균 ± 표준편차, Figure는 평균선 + 투명한 ±1 std 띠
+- [x] 저장 경로: `result/extension/`
 
-### 2.2 포물선 영상 만들기
-- [ ] `render.py`
-  - [ ] Output: `(B,T,H,W,C)` uint8
-  - [ ] 조건별 생성 ($\alpha$, blur, detectability, same-distribution)
-- [ ] Verify
-  - [ ] 조건별 예시 frame 그리기
-  - [ ] $y(t)$ 궤적 그리기
-  - [ ] 눈으로 확인
-- [ ] Make file
-  - [ ] 렌더링 영상 전체는 서버에만 보관
-  - [ ] `figures/examples/alpha{...}.gif` (조건별 예시 몇 개, README에서 연결)
+### 2.2 데이터셋 (확정)
+| 데이터셋 | 배경 | 공 | seeds |
+|---|---|---|---|
+| 1. Simple | 어두운 단색 | `figures/basketball.png` | 5 |
+| 2. Tennis court | UCF-101 seed 1 clip #13 첫 frame | `figures/basketball.png` | 3 (시간 되면 5) |
+| 3. Asphalt | UCF-101 seed 1 clip #47 첫 frame | `figures/basketball.png` | 3 (시간 되면 5) |
 
-### 2.3 Check B. Physics FVD 측정 신뢰도
-- [ ] **Check B-1 same-distribution**
-  - [ ] Compute: 정상 세트 A, B를 독립적으로 렌더링 (128 clip)
-  - [ ] Compare: FVD(A, B)
-  - [ ] Judge: 이 값을 noise baseline으로 기록
-  - [ ] Make file: `results/checkB1_same_dist/normal_A_seed{n}.npy`, `normal_B_seed{n}.npy`
-- [ ] **Check B-2 detectability**
-  - [ ] Compute: $\alpha=4$ 세트 렌더링 (128 clip)
-  - [ ] Compare: 정상 대비 FVD
-  - [ ] Judge: noise baseline보다 확실히 큰지
-  - [ ] 실패 시: 공 크기, 배경 대비, 해상도 조정 후 재시도
-  - [ ] Make file: `results/checkB2_detect/alpha4_seed{n}.npy`
-- [ ] **Check B 결과 정리**
-  - [ ] Make file: `results/checkB/checkB.csv` (B-1, B-2 FVD 값)
-- 주의: 128 clip FVD는 표본이 적어 bias가 크므로 상대 비교에만 쓰고, 본 실험 수치와 섞지 않음
+- [x] 같은 clip 번호면 조건($\alpha$, blur)과 상관없이 초기 상태·공 크기·배경 동일, $R$은 별도 난수로 독립 생성
+- [x] 조건마다 1,024 clip, 16 frame, 128×128
+- [ ] 초기 상태 범위: $\alpha=4$까지 공 전체가 화면 안에 있도록 rejection sampling (GPT가 정하고 preview로 확인)
 
-### 2.4 Exp 2. Physical-error sensitivity
-- [ ] Run
-  - [ ] 조건마다 1,024 clip
-  - [ ] seed 5개
-- [ ] Compute
-  - [ ] FVD
-  - [ ] ΔFVD (정상 대비)
-  - [ ] PIS-state (상태에서 수직 가속도의 일정성)
-- [ ] Statistics
-  - [ ] 인접 수준 차이의 paired $t$ CI
-  - [ ] Bonferroni 보정 (비교 3개)
-- [ ] Make file
-  - [ ] `results/exp2_physics/alpha{0.00,0.25,0.50,1.00}_seed{n}.npy`
-  - [ ] `results/exp2_physics/blur1.0_seed{n}.npy`
-  - [ ] `results/exp2_physics/reference_seed{n}.npy`
-  - [ ] `results/exp2_physics/exp2.csv` (FVD, ΔFVD, 인접 수준 CI, PIS-state)
+### 2.3 렌더링 (`render.py`)
+- [ ] GPT 지시문 전달
+- [ ] subpixel 합성, anti-aliasing (α=0.25 차이가 2.4 px)
+- [ ] 좌표 방향 변환 (수식은 위쪽 +, 이미지는 아래쪽 +)
+- [ ] 테스트
+  - [ ] 유한차분으로 복원한 가속도 = 수식
+  - [ ] 첫 frame과 마지막 frame이 $\alpha$와 무관하게 동일
+  - [ ] 같은 seed → 같은 출력
+- [ ] preview (PNG 격자, GIF, 궤적 그래프) → 눈으로 확인 후 전체 생성
 
-### 2.5 Deliverables (Extension)
-- [ ] Check B Make file 정리
-- [ ] Exp 2 Make file 정리
-- [ ] Fig. 1 초안 작성
-- [ ] Fig. 2 초안 작성
+### 2.4 Check B. 감지 확인 (데이터셋마다, 1,024 clip)
+- [ ] B-1 = Exp 2 seed 0의 $D_0$ (별도 실험 없음)
+- [ ] B-2 = FVD($R$, $V_{\alpha=4}$), seed 0
+- [ ] Judge: B-2가 B-1보다 확실히 큰지 (감지 안 되면 그 자체가 결과로 기록)
+
+### 2.5 Exp 2. Physical-error sensitivity
+- [ ] 렌더링 → latent → FVD (데이터셋 × 조건 × seed)
+- [ ] 결과표 (평균 ± 표준편차), 그래프 (데이터셋 3개 나란히)
+- [ ] 인접 단계 paired 차이 (보조, Bonferroni는 보수적임을 명시)
+- [ ] `4_extension.md` 결과 채우기
+- [ ] Fig. 1 (궤적과 렌더링 예시), Fig. 2 ($\alpha$ vs. FVD)
+
+### 2.6 시간이 부족할 때 축소 순서
+1. seeds 5 → 3
+2. clip 1,024 → 512
+3. blur 조건 제외
+4. $\alpha$ 4단계 → 3단계
+5. 최후의 수단: 1 seed
 
 ---
 
 ## 3. Further Extension (If time)
-
-- [ ] **Exp 1 seed 확대**
-  - [ ] seed 3개로 실행
-- [ ] **Feature extractor ablation**
-  - [ ] VideoMAE-v2 가중치 다운로드 (약 4GB)
-  - [ ] 조건마다 2,048 clip 이상으로 렌더링 (1408차원이라 1,024개면 공분산이 rank-deficient)
-  - [ ] VideoMAE-v2 feature로 FVD 재계산
-  - [ ] I3D 결과와 비교
-  - [ ] 다른 feature extractor로 확장 (VideoMAE 이후)
-- [ ] **I3D latent 분석**
-  - [ ] k-means clustering
-  - [ ] PCA/t-SNE 시각화
-  - [ ] 질문: $\alpha$나 blur 조건이 feature 공간에서 구분되는가?
-- [ ] **Exp 2 seed 확대**
-  - [ ] seed 10개로 실행
-  - [ ] frame-level FID 대조군 ($\alpha$에 대해 평평한지)
-- [ ] **blur $\sigma$ sweep**
-  - [ ] $\sigma\in\{0.5, 1, 2\}$ 렌더링
-  - [ ] FVD exchange rate 그림
-- [ ] **Exp 1 보조 자료**
-  - [ ] severity 곡선 figure
-  - [ ] 부록 실패 사례
-- [ ] (낮은 우선순위) detectability check 추가 조건
-  - [ ] 시간 역재생
-  - [ ] 정지 영상
-- [ ] (낮은 우선순위) PIS-video
-  - [ ] 렌더링 영상에서 공 tracking
-  - [ ] PIS 재계산
-  - [ ] PIS-state와 비교
+- [ ] Exp 1 seed 3개
+- [ ] VideoMAE-v2 feature ablation (2,048 clip 이상 필요)
+- [ ] I3D latent 분석 (PCA/t-SNE, clip·각도 단위 분석)
+- [ ] blur $\sigma$ sweep
+- [ ] Hugging Face에 latent·stats 공개
 
 ---
 
-## 4. Making Report
-
-### 4.1 보여줄 것과 방식 (세부 확인 필요)
-- [ ] **Tab. 1** Reproduction
-  - [ ] Published vs. Ours
-  - [ ] FID, FVD의 S·ST·Δ%
-- [ ] **Fig. 1** Exp 2 설계
-  - [ ] $\alpha$별 $y(t)$ 궤적 overlay
-  - [ ] 대표 frame
-- [ ] **Fig. 2** Exp 2 main
-  - [ ] x = $E_\alpha$, y = FVD
-  - [ ] seed별 점, 평균, CI
-  - [ ] same-distribution 기준선
-  - [ ] blur $\sigma=1$
-  - [ ] detectability $\alpha=4$
-- [ ] **Tab. (본문)** 저장 데이터 요약
-  - [ ] 실험, 조건, clip 수, seed, feature 모델
-  - [ ] 상세 폴더 구조는 README로 연결
-- [ ] **Tab. (App. B)** 측정 신뢰도 check
-  - [ ] Check A-1–A-3
-  - [ ] Check B-1–B-2
-
----
-
-## Submission Files 표
-
-| Name | 설명 | Path |
-|---|---|---|
-| Report | 4페이지 report (NeurIPS style) | eTL 제출 |
-| README | 폴더 구조, 실행 명령, seed, config | `README.md` |
-| Check A-1 feature | 깨끗한 UCF-101 2,048 clip의 I3D feature (공개 stats 비교용) | `results/checkA1_public_stats/clean_seed{n}.npy` |
-| Check A-2 feature | 독립적으로 뽑은 깨끗한 UCF-101 세트 두 개의 I3D feature | `results/checkA2_same_dist/clean_{A,B}_seed{n}.npy` |
-| Check A 결과 | 공개 stats 일치, same-distribution, detectability FVD | `results/checkA/checkA.csv` |
-| Exp 1 clean feature | 깨끗한 UCF-101 clip의 I3D feature | `results/exp1_content_bias/clean_seed{n}.npy` |
-| Exp 1 S feature | spatial motion blur, severity 1–5 | `results/exp1_content_bias/S_sev{1-5}_seed{n}.npy` |
-| Exp 1 ST feature | spatiotemporal motion blur, severity 1–5 | `results/exp1_content_bias/ST_sev{1-5}_seed{n}.npy` |
-| Exp 1 결과 | severity별 FID/FVD, S→ST 평균, 논문 수치 | `results/exp1_content_bias/exp1.csv` |
-| 예시 영상 | 조건별 렌더링 예시 | `figures/examples/alpha{...}.gif` |
-| Check B-1 feature | 독립적으로 렌더링한 정상 세트 두 개의 I3D feature | `results/checkB1_same_dist/normal_{A,B}_seed{n}.npy` |
-| Check B-2 feature | $\alpha=4$ 렌더링 세트의 I3D feature | `results/checkB2_detect/alpha4_seed{n}.npy` |
-| Check B 결과 | same-distribution, detectability FVD | `results/checkB/checkB.csv` |
-| Exp 2 $\alpha$ feature | $\alpha$ 4단계 렌더링 세트의 I3D feature | `results/exp2_physics/alpha{...}_seed{n}.npy` |
-| Exp 2 blur feature | blur $\sigma=1$ 정상 운동의 I3D feature | `results/exp2_physics/blur1.0_seed{n}.npy` |
-| Exp 2 reference feature | reference 정상 세트의 I3D feature | `results/exp2_physics/reference_seed{n}.npy` |
-| Exp 2 결과 | FVD, ΔFVD, 인접 수준 CI, PIS-state | `results/exp2_physics/exp2.csv` |
-| Figures | report에 쓴 모든 figure | `figures/` |
+## 4. 일정 (12/21)
+| 시간 | 할 일 |
+|---|---|
+| ~15:30 | ④ Reproduction 결과, A-3 |
+| 15:00–18:30 | Part B 렌더링 → Check B → Exp 2 |
+| 18:30–22:00 | 보고서 작성 |
+| 22:00–23:59 | 검토, eTL 제출 |
