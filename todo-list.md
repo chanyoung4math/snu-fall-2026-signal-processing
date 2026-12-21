@@ -67,6 +67,9 @@
 - [ ] Numerical Results (Released upon Request)
   - [ ] 서버 보관: data·latent `.npy`, 렌더링 영상 (seed 0 영상은 모든 데이터셋에서 반드시 보관)
   - [ ] README에 보관 위치와 요청 방법 명시
+- [ ] GitHub README.
+  - [ ] CUDA 버전, 패키지 버전, 구현 검증 상세 내용
+
 
 ---
 
