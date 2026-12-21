@@ -53,9 +53,10 @@ Seed 0, clip 0. Follow the ball near mid-flight to see how the trajectories sepa
 | Tennis | ![Tennis](experiments/result/extension/data/preview/tennis_seed0/clip0.gif) |
 | Asphalt | ![Asphalt](experiments/result/extension/data/preview/asphalt_seed0/clip0.gif) |
 
-| UCF-101 blur severity | Projectile motion (α through 1) |
+| Experiment | Result |
 |:---:|:---:|
-| ![Reproduction](experiments/result/reproduction/stats/reproduction.png) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
+| Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
+| Extension (projectile motion, α ≤ 1) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
 
 ## Reproduction
 
