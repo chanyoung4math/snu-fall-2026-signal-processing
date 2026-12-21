@@ -53,4 +53,4 @@ Inspect `result/test_features/stats/results.json` for the CPU test status. The r
 
 ---
 
-[Overview](README.md) · **0** · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · [4](4_extension.md) · [5](5_further_extension.md)
+[Overview](README.md) · **0** · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · [4](4_extension.md)

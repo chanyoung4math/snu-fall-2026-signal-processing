@@ -67,4 +67,4 @@ T3 checks agreement on the same random inputs. T4 checks the example-video path.
 
 ---
 
-[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · **2** · [3](3_reproduction.md) · [4](4_extension.md) · [5](5_further_extension.md)
+[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · **2** · [3](3_reproduction.md) · [4](4_extension.md)

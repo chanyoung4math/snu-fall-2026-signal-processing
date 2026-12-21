@@ -65,4 +65,4 @@ The frozen I3D distance is about 12.3 times the clean baseline, yet it is close 
 
 ---
 
-[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · **3** · [4](4_extension.md) · [5](5_further_extension.md)
+[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · **3** · [4](4_extension.md)
