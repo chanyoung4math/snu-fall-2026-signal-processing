@@ -2,15 +2,9 @@
 
 Design and results of the extension experiments, which test whether FVD preserves the ordering of physical error magnitudes in rendered projectile motion.
 
-Code: `project/render.py`, `scripts/run_extension.py`. Results: `result/extension/stats/` (`extension.csv`, `summary.csv`, `summary.json`, `extension.png`), and rendering previews in `result/extension/data/preview/`.
+**Hypothesis.** At fixed appearance, each increase in acceleration-error amplitude raises I3D FVD within a background and seed. Test all four adjacent inequalities per run. The blur comparison is a separate control and has no predicted rank.
 
-**Links**
-- Project page: https://github.com/chanyoung4math/snu-fall-2026-signal-processing
-- Code and results: https://github.com/chanyoung4math/content-debiased-fvd
-- Statistics of this part: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/extension/stats
-- Rendering previews: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/extension/data/preview
-
----
+[Renderer](../experiments/project/render.py) · [Scoring](../experiments/scripts/run_extension.py) · [Run guide](../experiments/README.md) · [All 66 scores](../experiments/result/extension/stats/all_seeds/extension.csv) · [Settings](../experiments/result/extension/stats/all_seeds/summary.json)
 
 ## 4.1. Rendering Design
 
@@ -57,7 +51,7 @@ The vertical acceleration is $a_\alpha(\tau) = -g + \alpha g \cos 2\pi\tau$.
 - A reference set $R$ of normal motion is rendered with an independent random stream.
 - Each condition is compared with $R$: $D_\alpha = \mathrm{FVD}(R, V_\alpha)$. $D_0$ is the noise baseline.
 
-Preview grids: `figures/{simple,tennis,asphalt}_clip0.png` (this repository) and `result/extension/data/preview/` (code repository).
+[Preview grids](../experiments/result/extension/data/preview/) show frames 0, 5, 10 and 15. Each row increases α from 0 to 4, followed by a blurred clean clip. The [animated comparison](../README.md#rendered-examples-and-plots) shows the five trajectories side by side.
 
 ---
 
@@ -69,13 +63,13 @@ Preview grids: `figures/{simple,tennis,asphalt}_clip0.png` (this repository) and
 | Tennis court | 5.22 | 1392.77 | 267 |
 | Asphalt | 3.93 | 1619.81 | 412 |
 
-FVD clearly detects a large physical error in all three datasets. The noise baselines are much smaller than that of UCF-101 (Check A-2: 73.98), because the rendered clips are far less diverse.
+Check B uses seed 0 as a diagnostic. Different sample sizes and scene diversity limit comparisons with the UCF-101 baseline.
 
 ---
 
 ## 4.3. Experiment 2: FVD as a Function of Physical Error
 
-**Results** (FVD, mean ± standard deviation over seeds; $\alpha = 4$ is seed 0 only)
+[Mean FVD ± sample SD](../experiments/result/extension/stats/all_seeds/summary.csv) across seeds 0–4 for Simple and 0–2 for each fixed background. The completion pass extends α = 4 to all seeds.
 
 | Condition | Simple (5 seeds) | Tennis court (3 seeds) | Asphalt (3 seeds) |
 |---|---|---|---|
@@ -83,33 +77,15 @@ FVD clearly detects a large physical error in all three datasets. The noise base
 | $\alpha = 0.25$ | 3.52 ± 0.28 | 14.60 ± 4.92 | 21.99 ± 9.52 |
 | $\alpha = 0.5$ | 10.03 ± 0.53 | 38.51 ± 7.91 | 75.55 ± 15.83 |
 | $\alpha = 1$ | 31.55 ± 1.10 | 118.77 ± 14.51 | 257.35 ± 21.37 |
-| $\alpha = 4$ (seed 0) | 293.86 | 1392.77 | 1619.81 |
+| α = 4 | 295.33 ± 2.04 | 1438.13 ± 53.59 | 1646.33 ± 32.62 |
 | Blur, $\sigma = 1$ px | 438.77 ± 5.79 | 1143.52 ± 7.38 | 2136.50 ± 57.80 |
 
-**Seed-0 comparison of the largest physical error and the blur**
+### Interpretation
 
-| Dataset | $D_4$ | $D_{\mathrm{blur}}$ | Larger |
-|---|---|---|---|
-| Simple | 293.86 | 443.61 | Blur |
-| Tennis court | 1392.77 | 1138.72 | $\alpha = 4$ |
-| Asphalt | 1619.81 | 2074.46 | Blur |
+The ordering **D₀ < D₀.₂₅ < D₀.₅ < D₁ < D₄** holds for every one of the 11 background–seed combinations. The smallest error raises mean FVD to 3.4, 2.6 and 4.9 times the corresponding clean baseline. Ratios use unrounded means. The bands in the [plot](../experiments/result/extension/stats/all_seeds/extension.png) show ±1 sample SD through α = 1. They describe between-seed spread.
 
-### Observations
+**Where a single ranking fails.** Blur scores above α = 4 on Simple and Asphalt, but below it on Tennis. Blur changes every pixel region, including the background, while the trajectory perturbation moves a small object. This difference may explain some of the sensitivity. A separate foreground-only blur control would be needed to isolate that explanation.
 
-- **Ordering.** $D_0 < D_{0.25} < D_{0.5} < D_1$ holds in all three datasets and in every one of the 11 individual seeds.
-- **Smallest error.** $\alpha = 0.25$ (2.4 px at most) raises FVD to 2.6–4.9 times the noise baseline.
-- **Growth.** The increase over the baseline grows roughly by a factor of 3.5–4 when $\alpha$ doubles. This is consistent with the squared mean difference in the Fréchet distance and is reported only as an observed trend.
-- **Blur vs. physical error.** In this setting, a Gaussian blur with $\sigma = 1$ pixel on physically correct motion yields 8–14 times the FVD of $\alpha = 1$, and exceeds the FVD of $\alpha = 4$ in two of the three datasets (seed 0). Blur and acceleration error are not matched in units or perceptual strength, so this comparison is limited to the tested conditions.
-- **Background.** At the same $\alpha$, FVD is larger with the natural backgrounds (e.g., $\alpha = 1$: 31.5, 118.8, 257.4), and its variation across seeds is also larger. Each natural dataset uses a single fixed background.
+### Limits
 
-### What this setting cannot separate
-
-- Increasing $\alpha$ changes the violation of constant acceleration, the distribution of positions, and the distribution of velocities of the ball at the same time. FVD's response therefore cannot be attributed to the violation of the physical law alone.
-
----
-
-## 4.4. Summary
-
-- In this setting, FVD preserves the ordering of controlled physical errors.
-- A small Gaussian blur on physically correct motion receives a comparable or larger FVD than the largest physical error tested, so FVD does not place physical error and appearance change on a common scale.
-- These results are consistent with the content bias reproduced in Part A.
+The two perturbations have different units and were never perceptually matched. Changing α also changes positions and velocities. Increasing FVD alone cannot establish that I3D recognizes a violation of gravity. Each natural scene uses one fixed image, and seeds recur across scenes. The 11 runs do not represent 11 independent backgrounds.

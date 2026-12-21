@@ -22,13 +22,13 @@ This document describes the software environment of the mini-project and the che
 |---|---|---|
 | `content-debiased-fvd` (fork) | Experiment code, built on the FVD implementation of Ge et al. | https://github.com/chanyoung4math/content-debiased-fvd |
 | `content-debiased-fvd` (original) | Authors' implementation | https://github.com/songweige/content-debiased-fvd |
-| `snu-fall-2026-signal-processing` | Proposal, task list, project scripts, and report | https://github.com/chanyoung4math/snu-fall-2026-signal-processing |
+| `snu-fall-2026-signal-processing` | Report, scripts, code and results | https://github.com/chanyoung4math/snu-fall-2026-signal-processing |
 
 ---
 
 ## 0.3. Directory Layout
 
-All paths are relative to the root of the forked repository.
+The historical paths below are relative to [experiments](../experiments/). Use the [isolated worktree guide](../experiments/README.md) for a new run.
 
 | Item | Location |
 |---|---|
@@ -42,24 +42,7 @@ All paths are relative to the root of the forked repository.
 
 ## 0.4. Software Environment
 
-```bash
-conda create -n cdfvd python=3.10 -y
-conda activate cdfvd
-
-# PyTorch (choose the CUDA version that matches the machine)
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-
-# PyAV, required by torchvision's VideoClips to decode UCF-101 .avi files
-conda install -c conda-forge av -y
-
-# Forked FVD code in editable mode
-git clone https://github.com/chanyoung4math/content-debiased-fvd.git
-cd content-debiased-fvd
-pip install -e .
-
-# Motion blur for the reproduction experiment
-pip install imagecorruptions==1.1.2
-```
+Use the [installation commands](../experiments/README.md) and [requirements](../experiments/requirements.txt) in this checkout. The table records the original environment.
 
 | Package | Version |
 |---|---|
@@ -124,7 +107,7 @@ python scripts/smoke_test_ucf.py
 
 ```bash
 mkdir -p data_download && cd data_download
-wget --no-check-certificate https://www.crcv.ucf.edu/data/UCF101/UCF101.rar
+wget https://www.crcv.ucf.edu/data/UCF101/UCF101.rar
 
 unrar t UCF101.rar | tail -n 3          # integrity test: All OK
 unrar x UCF101.rar                      # creates UCF-101/

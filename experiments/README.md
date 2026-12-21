@@ -4,6 +4,10 @@
 
 For a quick CPU check, follow sections 1–2. For Table 1 continue through section 5. For Table 2 run sections 1–3 and 6. The full runs require a CUDA GPU, UCF-101 and network access for model weights. All commands use Bash.
 
+## Verify the archived results first
+
+From the course repository root in the original checkout, run `python experiments/scripts/check_report.py` with Python 3.10. This checks the three Table 1 rows, the clean baseline, the ordering in each extension run and all 18 means and sample SDs. With the dependencies installed, add `--plots rebuilt-plots` to regenerate both graphs in a new directory. This reads the published CSVs without running inference.
+
 ## 1. Isolate a rerun
 
 Start at the course repository root with the desired commit checked out. Run this block once in a new Bash session. It creates a detached Git worktree next to this checkout. Only the new copy's published outputs move to `published-result/`. Your original checkout stays intact.

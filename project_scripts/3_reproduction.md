@@ -4,21 +4,9 @@ This part reproduces the UCF-101 motion blur experiment of Ge et al.
 - [1, Table 1] and adds a simple check inspired by their frozen-video experiment [1, Table 2].
 - The paper settings and our choices for settings not reported in the paper are described in `1_paper_settings.md`; the code is described in `2_eval_pipeline.md`.
 
-| Section | Content | Status |
-|---|---|---|
-| 3.1 | Reproduction target and method | Planned |
-| 3.2 | Check A: reference statistics and measurement reliability | Code ready (content-debiased-fvd PR #4) |
-| 3.3 | Experiment 1: spatial-only and spatiotemporal motion blur (Table 1) | Planned |
-| 3.4 | Frozen-clip check (inspired by Table 2) | Planned |
-| 3.5 | Results and discussion | To be completed |
+[Run guide](../experiments/README.md) · [Check A](../experiments/result/checkA/stats/checkA.csv) · [Table 1 results](../experiments/result/reproduction/stats/) · [Paper settings](1_paper_settings.md)
 
----
-
-**Links**
-- Project page: https://github.com/chanyoung4math/snu-fall-2026-signal-processing
-- Code and results: https://github.com/chanyoung4math/content-debiased-fvd
-- Statistics of this part: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/reproduction/stats
-- Check A statistics: https://github.com/chanyoung4math/content-debiased-fvd/tree/main/result/checkA/stats
+Paths below start in `experiments/`. References to Table 2 of Ge et al. concern their resampling experiment. Table 2 of our report concerns projectile motion.
 
 ## 3.1. Reproduction Target and Method
 
@@ -77,11 +65,11 @@ Before Experiment 1, we verify that our FVD measurements can be trusted. All com
 Outputs: `result/ucf101_clean/latent/i3d_clean_seed{0,1}.npy` and `result/checkA/stats/checkA.csv`.
 
 ```bash
-CUDA_VISIBLE_DEVICES=<gpu_id> python -m project.extract_latents \
+CUDA_VISIBLE_DEVICES=0 python -m project.extract_latents \
     --input result/ucf101_clean/data/clips_seed0.npy --out result/ucf101_clean/latent/i3d_clean_seed0
-CUDA_VISIBLE_DEVICES=<gpu_id> python -m project.extract_latents \
+CUDA_VISIBLE_DEVICES=0 python -m project.extract_latents \
     --input result/ucf101_clean/data/clips_seed1.npy --out result/ucf101_clean/latent/i3d_clean_seed1
-python scripts/run_checkA.py        # A-3 is filled in when the severity-5 features exist
+python scripts/run_checkA.py --out result/checkA/diagnostic        # A-3 is filled in when the severity-5 features exist
 ```
 
 **Results**
@@ -96,7 +84,7 @@ python scripts/run_checkA.py        # A-3 is filled in when the severity-5 featu
 
 - **A-1.** The distance between our clean sets and the public reference statistics (63.6 and 65.2) is smaller than the distance between our two disjoint clean sets (74.0). Our pipeline is therefore consistent with that of the authors, up to sampling noise.
 - **A-1 is not zero** because the public statistics are computed from a different sample of 2,048 UCF-101 clips.
-- **A-2.** Two samples of the same distribution differ by an FVD of about 74 at this sample size. Differences of this order are not interpreted as meaningful. For comparison, the published change from S to ST is about 245 (1460.18 to 1705.27).
+- **A-2.** Two samples of the same distribution differ by an FVD of about 74 at this sample size. This descriptive control does not define a statistical significance threshold. For comparison, the published change from S to ST is about 245 (1460.18 to 1705.27).
 - **A-3.** Strong blur raises FVD to about 31–34 times the noise baseline, so FVD clearly responds to strong corruption.
 
 ---
@@ -172,14 +160,21 @@ Outputs: `result/reproduction/data/frozen_seed0.npy`, `result/reproduction/laten
 
 ---
 
-## 3.5. Results and Discussion
+## 3.5. Feature-extractor ablation and discrepancies
 
-- Check A shows that our pipeline matches that of the authors (A-1 < A-2) and that FVD responds clearly to strong corruption (A-3).
-- Experiment 1 reproduces the content bias: FID is nearly unchanged from S to ST, and FVD increases only moderately (+14.7% vs. +16.8% published).
-- The frozen-clip check shows that FVD penalizes the removal of motion, but only as much as a moderate blur.
-- Remaining differences: a single seed; blur parameters defined for 224 × 224 and applied at 128 × 128; implementation of motion blur (`imagecorruptions`) not specified in [1].
+On identical seed 0 inputs, average each blur mode across five severities before computing the percentage change. The published columns come from Ge et al. [1]. Frozen is our first-frame control.
 
----
+| Metric | Published S → ST | Published change | Our S → ST | Our change | Frozen |
+|---|---:|---:|---:|---:|---:|
+| FID | 133.15 → 133.69 | +0.4% | 119.53 → 116.59 | −2.5% | 7.84 |
+| I3D FVD | 1460.18 → 1705.27 | +16.8% | 1449.59 → 1663.08 | +14.7% | 907.37 |
+| VideoMAE-v2 SSv2 FVD | 277.10 → 868.31 | +213.4% | 287.81 → 861.25 | +199.2% | 796.66 |
+
+[VideoMAE runner](../experiments/scripts/run_videomae.py) · [Blur scores](../experiments/result/reproduction/stats/videomae_seed0.csv) · [Frozen score](../experiments/result/reproduction/stats/videomae_frozen_seed0.csv) · [Frozen config](../experiments/result/reproduction/stats/videomae_frozen_seed0.json)
+
+Both video encoders rank ST above S at each severity. Frozen falls below mean S for I3D and above it for VideoMAE. Compare rankings and relative changes within encoders because feature scales differ.
+
+The small FID change reversed sign and both FVD increases fell short of the published values. The sample is a single draw. The original blur implementation is unspecified and our 128-pixel frames use parameters designed for 224 pixels. These are plausible sources of variation. Check A supports comparable scale but cannot establish identical preprocessing or isolate a cause. Seed 1 is a clean control, so it provides no uncertainty estimate for the blur comparison.
 
 ## References
 

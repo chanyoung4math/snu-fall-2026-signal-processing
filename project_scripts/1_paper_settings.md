@@ -46,7 +46,7 @@ where $(\mu_r,\Sigma_r)$ and $(\mu_g,\Sigma_g)$ denote the statistics of the rea
 
 ## 2. Reference Values (Table 5, UCF-101)
 
-These values serve as targets for the feature-extractor ablation in the Further Extension, where the same analysis is repeated with VideoMAE-v2 features. The VideoMAE model included in our fork corresponds to the **VideoMAE-v2-SSv2** column.
+The [Table 1 ablation](3_reproduction.md) uses the **VideoMAE-v2-SSv2** column. K710 and PT are reference values from the paper.
 
 | Distortion | Type | FID | FVD (I3D) | FVD (VideoMAE-v2-K710) | FVD (VideoMAE-v2-SSv2) | FVD (VideoMAE-v2-PT) |
 |---|---|---|---|---|---|---|

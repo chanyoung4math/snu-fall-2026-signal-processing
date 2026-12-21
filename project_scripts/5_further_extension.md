@@ -1,10 +1,5 @@
-# 5. Further Extension
+# 5. Scope and open questions
 
-Additional experiments carried out if time permits.
+The feature-extractor comparison is part of [Table 1](3_reproduction.md). The α = 4 completion pass is part of [Table 2](4_extension.md).
 
-**Contents (to be completed)**
-- Feature-extractor ablation with VideoMAE-v2 features
-- Analysis of the I3D feature space (clustering and low-dimensional visualization)
-- Additional seeds, blur strengths, and supplementary figures
-
----
+Further tests could repeat the UCF-101 corruption experiment across independent samples, separate foreground and background blur, or apply VideoMAE-v2 to the rendered scenes. The report makes no claims about these untested settings.

@@ -1,6 +1,6 @@
 # Sensitivity to acceleration error
 
-Run from the repository root in the cdfvd environment with Matplotlib.
+Run from the isolated `experiments/` directory described in the [run guide](../../README.md) in the cdfvd environment with Matplotlib.
 The preflight prints the actual destination and available space and checks
 the background cache and output collisions. Allow at least 17 GiB free
 (15.75 GiB videos, 108 MiB features, plus metadata and a 1 GiB reserve).
@@ -15,22 +15,17 @@ Stop and inspect data/preview/{simple,tennis,asphalt}_seed0. Each of the
 four clips has a grid, a height plot and a GIF ordered left to right by
 alpha 0, 0.25, 0.5, 1, 4. The last grid row applies spatial Gaussian blur
 (sigma 1 pixel) to the normal composite. Verify background identities,
-visibility and common endpoints. Only after approval run
+visibility and common endpoints. For the full run, use a fresh output tree and complete the remaining seeds before scoring.
 
 ```bash
-CUDA_VISIBLE_DEVICES=3 python -u -m project.render --full
-python scripts/run_extension.py
+python -m project.render --full
+python -m project.render --full --complete-alpha4
+python scripts/run_extension.py --all-alpha4
 ```
-
-The default processes all datasets. Select a subset with --dataset and
---seed. Completed files are protected. For a seed-0 pilot, use --full
---seed 0 and then run the statistics script with --seed 0 --out
-result/extension/pilot. Continue with the remaining dataset/seed pairs
-individually. Use the default statistics command once all pairs are ready.
 
 ## Design and assumptions
 
-Use the supplied [basketball](https://github.com/chanyoung4math/snu-fall-2026-signal-processing/blob/main/figures/basketball.png)
+Use the supplied [basketball](../../assets/basketball.png)
 in all environments. Resample premultiplied RGBA at fractional positions
 without rotation. Tennis and asphalt use frame zero of zero-based clips 13
 and 47 in result/ucf101_clean/data/clips_seed1.npy. Simple uses uniform
@@ -49,11 +44,4 @@ second difference and also checks dense-time convergence.
 
 ## Storage and reporting
 
-Seed 0 retains all seven sets in data/. All 69 sets retain I3D logits
-in latent/ and JSON metadata with initial states and source paths.
-Simple uses seeds 0–4 and the other environments use 0–2. Higher seeds
-omit alpha 4 and stream video batches directly to I3D.
-The statistics command prints seed-0 Check B for normal and alpha 4.
-stats/extension.csv contains 58 FVD measurements. stats/summary.csv and
-summary.json contain 18 means with sample SD omitted for singleton alpha 4.
-stats/extension.png shows alpha 0 through 1, ±1 SD and mean blur FVD.
+The original pass covers 69 sets including 11 independent reference draws. Its 58 comparisons in `stats/` include α = 4 only at seed 0. The [completion pass](../../README.md) adds eight α = 4 sets. Use [all 66 comparisons](stats/all_seeds/extension.csv) and [18 summaries](stats/all_seeds/summary.csv) for the report. Seed 0 retains rendered arrays locally. Other seeds stream batches to I3D. The published graph shows α through 1, ±1 sample SD and mean blur FVD.

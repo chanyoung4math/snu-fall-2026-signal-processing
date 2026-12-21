@@ -1,23 +1,16 @@
 # 2. Evaluation Pipeline
 
 - Original Code: https://github.com/songweige/content-debiased-fvd
-- Forked repository: https://github.com/chanyoung4math/content-debiased-fvd under `project/` and `scripts/`; the authors' code in `cdfvd/` is not modified.
+- Local implementation in [project](../experiments/project/) and [scripts](../experiments/scripts/). Paths below start in [experiments](../experiments/).
 - Design and verification of the evaluation pipeline used in both the reproduction and the extension:
       - feature extraction and FVD computation (`features.py`),
       - sampling of UCF-101 clips (`ucf_clips.py`),
       - spatial-only and spatiotemporal motion blur (`corrupt_ucf.py`),
       - and rendering of projectile motion (`render.py`).
-- The settings of the corruptions follow `1_paper_settings.md`. 
+- The settings of the corruptions follow `1_paper_settings.md`.
 
 
-| Module | Status |
-|---|---|
-| `project/features.py` | Implemented and verified (PR #1) |
-| `project/ucf_clips.py` | To be implemented |
-| `project/corrupt_ucf.py` | To be implemented after the kernel settings are fixed |
-| `project/render.py` | To be implemented |
-
----
+[Feature extraction](../experiments/project/features.py) · [Reproduction commands](../experiments/README.md)
 
 ## 2.1. Feature Extraction and FVD (`project/features.py`)
 
@@ -40,7 +33,7 @@ The authors' evaluator (`cdfvd.fvd.cdfvd`) accumulates features across calls and
 The test suite first runs numerical checks on the CPU and then compares our implementation with the authors' evaluator on the GPU. The results are written to `outputs/test_features/results.json`.
 
 ```bash
-CUDA_VISIBLE_DEVICES=<gpu_id> python scripts/test_features.py --seed 42 --device cuda
+CUDA_VISIBLE_DEVICES=0 python scripts/test_features.py --seed 42 --device cuda
 ```
 
 **CPU checks** (passed): the covariance equals `np.cov(..., bias=True)`; FVD(a, a) = 0; a shift of every feature by 2 yields FVD = 4D; a closed-form example with diagonal covariances yields the expected value; the warnings for rank-deficient covariances and complex square roots are raised; invalid inputs are rejected; and features and metadata are restored exactly after saving.
@@ -65,12 +58,12 @@ T3 shows that our stateless implementation reproduces the authors' FVD to numeri
 
 ## 2.2. Sampling of UCF-101 Clips (`project/ucf_clips.py`)
 
-To be completed.
+[Sampling code](../experiments/project/ucf_clips.py) draws 2,048 distinct videos per seed and one 16-frame 128 × 128 clip per video. Seed 1 excludes the seed 0 manifest. Check A compares both clean sets with the public statistics and with each other. All Table 1 perturbations use seed 0.
 
 ## 2.3. Motion Blur (`project/corrupt_ucf.py`)
 
-To be completed.
+[Corruption code](../experiments/project/corrupt_ucf.py) uses radius/σ pairs (10, 3), (15, 5), (15, 8), (15, 12), (20, 15). Angles are uniform from −45° to 45°, once per clip for S or per frame for ST. [Frozen clips](../experiments/project/make_frozen.py) repeat frame zero. Compute clean-mode FID on all frames and compare video features with I3D and VideoMAE-v2 SSv2. See [Part A](3_reproduction.md).
 
 ## 2.4. Rendering of Projectile Motion (`project/render.py`)
 
-To be completed.
+[Rendering](../experiments/project/render.py) pairs initial conditions across five α levels and blur, with an independent clean reference per run. [Scoring](../experiments/scripts/run_extension.py) aggregates 1,024-clip comparisons over five Simple and three Tennis and Asphalt seeds each. Use [Part B](4_extension.md) for the equations and [the run guide](../experiments/README.md) for the α = 4 completion pass.
