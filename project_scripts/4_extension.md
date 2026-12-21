@@ -90,9 +90,36 @@ The [full-pass CSV](../experiments/result/extension/stats/all_seeds/extension.cs
 
 ### Interpretation
 
-The ordering $D_0 < D_{0.25} < D_{0.5} < D_1 < D_4$ holds for every one of the 11 background–seed combinations. The smallest error raises mean FVD to 3.4, 2.6 and 4.9 times the corresponding clean baseline. Ratios use unrounded means. See [the paired blur comparison](5_further_extension.md) for the direction of the effect in every run.
+The ordering $D_0 < D_{0.25} < D_{0.5} < D_1 < D_4$ holds for every one of the 11 background–seed combinations. The smallest error raises mean FVD to 3.4, 2.6 and 4.9 times the corresponding clean baseline. Ratios use unrounded means.
 
-**Where a single ranking fails.** Blur scores above α = 4 on Simple and Asphalt, but below it on Tennis. Blur changes every pixel region, including the background, while the trajectory perturbation moves a small object. This difference may explain some of the sensitivity. A separate foreground-only blur control would be needed to isolate that explanation.
+### Paired blur comparison
+
+For each background and seed, subtract the α = 4 score from the blurred clean score. A positive value means blur receives the larger penalty. This supplementary calculation uses the [published run-level scores](../experiments/result/extension/stats/all_seeds/extension.csv) directly.
+
+| Background | Seeds in order | Paired differences, FVD units | Runs with blur above α = 4 |
+|---|---|---|---:|
+| Simple | 0–4 | +149.75, +149.09, +140.42, +137.88, +140.09 | 5/5 |
+| Tennis | 0–2 | −254.05, −272.34, −357.44 | 0/3 |
+| Asphalt | 0–2 | +454.65, +509.76, +506.08 | 3/3 |
+
+The sign is consistent within each scene, so averaging did not create the reversal. These are repeated draws of initial conditions. The two natural backgrounds are each a single fixed image.
+
+Run from the original repository root with Python 3.10.
+
+```bash
+python - <<'PY'
+import csv
+from pathlib import Path
+path = Path("experiments/result/extension/stats/all_seeds/extension.csv")
+with path.open(newline="") as f:
+    scores = {(r["condition"], int(r["seed"])): float(r["value"]) for r in csv.DictReader(f)}
+for scene, n in (("simple", 5), ("tennis", 3), ("asphalt", 3)):
+    gaps = [scores[scene + "_blur", i] - scores[scene + "_alpha4", i] for i in range(n)]
+    print(scene, [f"{gap:+.2f}" for gap in gaps], sum(gap > 0 for gap in gaps))
+PY
+```
+
+**Where a single ranking fails.** Blur scores above α = 4 on Simple and Asphalt, but below it on Tennis. Blur changes every pixel region, including the background, while the trajectory perturbation moves a small object. This difference may explain some of the sensitivity. The experiment cannot isolate the foreground and background contributions.
 
 ### Limits
 
@@ -100,4 +127,4 @@ The two perturbations have different units and were never perceptually matched. 
 
 ---
 
-[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · **4** · [5](5_further_extension.md)
+[Overview](README.md) · [0](0_environment.md) · [1](1_paper_settings.md) · [2](2_eval_pipeline.md) · [3](3_reproduction.md) · **4**

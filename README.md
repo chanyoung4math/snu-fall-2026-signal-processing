@@ -2,7 +2,7 @@
 
 **[Final report (PDF, 4 pages)](project_report_ChanyoungKim.pdf)** · Chanyoung Kim · Seoul National University · Fall 2026 · 430.758 Topics in Signal Processing (Diffusion Models) · Track E
 
-[Grading criteria](project_criteria.md) · [Evidence by criterion](todo-list.md) · [Full reproduction guide](experiments/README.md)
+[Grading criteria](project_criteria.md) · [Evidence by criterion](todo-list.md) · [Experiment notes and checklist](project_scripts/README.md) · [Full reproduction guide](experiments/README.md)
 
 The [original proposal](proposal.tex) requested Track G. The submitted PDF identifies the final evaluation study as Track E. The results below follow the PDF.
 

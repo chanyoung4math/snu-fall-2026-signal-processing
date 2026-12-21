@@ -14,8 +14,7 @@
 | [1. 원 논문 설정](1_paper_settings.md) | Ge et al.의 수치와 직접 정한 설정 | [원 논문](https://arxiv.org/abs/2404.12391) |
 | [2. 평가 과정](2_eval_pipeline.md) | 샘플링, 특징 추출, 공분산, 시드 | [구현](../experiments/project/) |
 | [3. 표 1 재현](3_reproduction.md) | 고정 블러와 프레임별 블러, 특징 추출기 교체 | [Check A](../experiments/result/checkA/stats/checkA.csv) · [결과](../experiments/result/reproduction/stats/) |
-| [4. 표 2 확장](4_extension.md) | 가속도 오차 가설과 배경별 검증 | [66개 점수](../experiments/result/extension/stats/all_seeds/extension.csv) · [평균과 표준편차](../experiments/result/extension/stats/all_seeds/summary.csv) |
-| [5. 해석과 한계](5_further_extension.md) | 결과가 설명하지 못하는 부분과 후속 대조 실험 | [보고서 결론](../project_report_ChanyoungKim.pdf#page=4) |
+| [4. 표 2 확장](4_extension.md) | 가속도 오차 가설, 시드별 블러 비교와 한계 | [66개 점수](../experiments/result/extension/stats/all_seeds/extension.csv) · [평균과 표준편차](../experiments/result/extension/stats/all_seeds/summary.csv) |
 
 ## 수치와 그림 확인
 
@@ -47,7 +46,7 @@ python -m project.render --preview --dataset all --seed 0
 - [x] **계산 예산** · 보고서 기준 RTX A6000 한 대에서 사전학습 모델 추론에 약 5 GPU-hours를 사용했다. 예산은 약 10 GPU-hours다.
 - [x] **재현 차이** · FID 변화의 부호 차이와 두 FVD 변화율의 차이를 [표본 및 블러 설정](3_reproduction.md)과 함께 논의했다.
 - [x] **확장 가설** · [동일한 배경과 시드에서 오차에 따라 FVD가 엄격히 증가하는지](4_extension.md) 검증했다.
-- [x] **여러 시드와 분석** · 확장 실험에서 5·3·3개 시드와 ±1 표본 표준편차를 보고했다. 표 1의 특징 추출기 교체와 [블러 비교의 한계](5_further_extension.md)도 분석했다. 표 1의 왜곡 실험은 시드 0 한 번이다.
+- [x] **여러 시드와 분석** · 확장 실험에서 5·3·3개 시드와 ±1 표본 표준편차를 보고했다. 표 1의 특징 추출기 교체와 [블러 비교의 한계](4_extension.md#limits)도 분석했다. 표 1의 왜곡 실험은 시드 0 한 번이다.
 - [ ] **NeurIPS 형식과 그림** · [소스](../project.tex)는 NeurIPS 2026 preprint 양식이고 PDF는 4쪽이다. PDF에는 캡션이 있는 표 2개가 있다. GIF와 그래프는 [저장소 보충 그림](../README.md#rendered-examples-and-plots)으로 제공하므로 PDF 본문에 그림이 필수라면 이 항목은 미충족이다.
 - [x] **재현 가능한 저장소** · [그림별 명령과 설정 파일](../README.md#report-to-code-mapping), [시드별 입력](2_eval_pipeline.md), [전체 실행 순서](../experiments/README.md)를 제공한다.
 - [x] **생성형 AI 공개** · [ChatGPT와 Claude의 사용 방식과 산출물](../README.md#gpu-use-and-ai-disclosure)을 기록했다.
