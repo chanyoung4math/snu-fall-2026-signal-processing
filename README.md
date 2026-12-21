@@ -63,10 +63,11 @@ For the report's multipliers, divide each unrounded mean by the same background'
 
 **Figure 2.** The top plot compares fixed and frame-varying blur across five severities. The bottom plot shows mean I3D FVD with ±1 sample SD shading and a dashed blur baseline. It stops at α = 1. Table 2 includes α = 4 for every seed. These figures supplement the PDF.
 
+
 | Experiment | Result |
 |:---:|:---:|
-| Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
-| Extension (projectile motion, α ≤ 1) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
+| Table 1. Reproduction (UCF-101 blur severity) | ![Reproduction](experiments/result/reproduction/stats/reproduction.png) |
+| Table 2. Extension (projectile motion) | ![Extension](experiments/result/extension/stats/all_seeds/extension.png) |
 
 ## Reproduction
 
